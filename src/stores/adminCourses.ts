@@ -1,0 +1,121 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import * as courseApi from '@/apis/adminCourses'
+import type { CourseItem, CourseListParams, CoursePayload } from '@/types/admin'
+import { courseTypeLabelMap } from '@/types/admin'
+
+export const useAdminCoursesStore = defineStore('admin-courses', () => {
+  const list = ref<CourseItem[]>([])
+  const detail = ref<CourseItem | null>(null)
+  const isLoading = ref(false)
+  const error = ref<unknown>(null)
+  const total = ref(0)
+  const page = ref(1)
+  const size = ref(20)
+  const lastKeyword = ref('')
+  const lastType = ref<number | undefined>(undefined)
+
+  const colleges = computed(() => [...new Set(list.value.map((item) => item.college).filter(Boolean))])
+
+  function normalizeItem(item: CourseItem) {
+    return {
+      ...item,
+      typeLabel: courseTypeLabelMap[item.type] ?? '未知',
+      occupancyRate:
+        item.maxStudent && item.currentCount != null && item.maxStudent > 0
+          ? Math.min(100, (item.currentCount / item.maxStudent) * 100)
+          : 0,
+      tagList: item.tags?.split(',').map((tag) => tag.trim()).filter(Boolean) ?? [],
+    }
+  }
+
+  async function fetchList(params: Partial<CourseListParams> = {}, options: { force?: boolean } = {}) {
+    const nextPage = params.page ?? page.value
+    const nextPageSize = params.pageSize ?? size.value
+    const nextKeyword = params.keyword ?? lastKeyword.value
+    const nextType = params.type ?? lastType.value
+
+    if (!options.force && list.value.length > 0 && nextPage === page.value && nextPageSize === size.value && nextKeyword === lastKeyword.value && nextType === lastType.value) {
+      return list.value
+    }
+
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const result = await courseApi.getList({
+        page: nextPage,
+        pageSize: nextPageSize,
+        keyword: nextKeyword,
+        type: nextType,
+      })
+      list.value = result.list.map(normalizeItem)
+      total.value = result.total
+      page.value = result.page
+      size.value = result.pageSize
+      lastKeyword.value = nextKeyword ?? ''
+      lastType.value = nextType
+      return list.value
+    } catch (err) {
+      error.value = err
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchDetail(courseId: number, options: { force?: boolean } = {}) {
+    if (!options.force && detail.value?.id === courseId) {
+      return detail.value
+    }
+
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const result = await courseApi.getDetail(courseId)
+      detail.value = normalizeItem(result)
+      return detail.value
+    } catch (err) {
+      error.value = err
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function saveItem(payload: CoursePayload) {
+    try {
+      const result = await courseApi.save(payload)
+      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
+      return normalizeItem(result)
+    } catch (err) {
+      error.value = err
+      throw err
+    }
+  }
+
+  async function updateItem(courseId: number, payload: Partial<CoursePayload>) {
+    try {
+      const result = await courseApi.update(courseId, payload)
+      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
+      return normalizeItem(result)
+    } catch (err) {
+      error.value = err
+      throw err
+    }
+  }
+
+  async function deleteItem(courseId: number) {
+    try {
+      const result = await courseApi.deleteItem(courseId)
+      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
+      return result
+    } catch (err) {
+      error.value = err
+      throw err
+    }
+  }
+
+  return { list, detail, isLoading, error, total, page, size, colleges, fetchList, fetchDetail, saveItem, updateItem, deleteItem }
+})

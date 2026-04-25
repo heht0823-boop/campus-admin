@@ -1,0 +1,121 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import * as classApi from '@/apis/adminClasses'
+import type { ClassItem, ClassListParams, ClassPayload } from '@/types/admin'
+import { classStatusLabelMap, inviteStatusLabelMap } from '@/types/admin'
+
+export const useAdminClassesStore = defineStore('admin-classes', () => {
+  const list = ref<ClassItem[]>([])
+  const detail = ref<ClassItem | null>(null)
+  const isLoading = ref(false)
+  const error = ref<unknown>(null)
+  const total = ref(0)
+  const page = ref(1)
+  const size = ref(20)
+  const lastKeyword = ref('')
+
+  const colleges = computed(() => [...new Set(list.value.map((item) => item.college).filter(Boolean))])
+
+  function normalizeItem(item: ClassItem) {
+    return {
+      ...item,
+      statusLabel: classStatusLabelMap[item.status] ?? '未知',
+      inviteStatusLabel: inviteStatusLabelMap[item.inviteStatus ?? 0] ?? '未生成',
+    }
+  }
+
+  async function fetchList(params: Partial<ClassListParams> = {}, options: { force?: boolean } = {}) {
+    const nextPage = params.page ?? page.value
+    const nextPageSize = params.pageSize ?? size.value
+    const nextKeyword = params.keyword ?? lastKeyword.value
+
+    if (!options.force && list.value.length > 0 && nextPage === page.value && nextPageSize === size.value && nextKeyword === lastKeyword.value) {
+      return list.value
+    }
+
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const result = await classApi.getList({ page: nextPage, pageSize: nextPageSize, keyword: nextKeyword })
+      list.value = result.list.map(normalizeItem)
+      total.value = result.total
+      page.value = result.page
+      size.value = result.pageSize
+      lastKeyword.value = nextKeyword ?? ''
+      return list.value
+    } catch (err) {
+      error.value = err
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchDetail(classId: number, options: { force?: boolean } = {}) {
+    if (!options.force && detail.value?.id === classId) {
+      return detail.value
+    }
+
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const result = await classApi.getDetail(classId)
+      detail.value = normalizeItem(result)
+      return detail.value
+    } catch (err) {
+      error.value = err
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function saveItem(payload: ClassPayload) {
+    try {
+      const result = await classApi.save(payload)
+      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      return normalizeItem(result)
+    } catch (err) {
+      error.value = err
+      throw err
+    }
+  }
+
+  async function updateItem(classId: number, payload: Partial<ClassPayload>) {
+    try {
+      const result = await classApi.update(classId, payload)
+      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      return normalizeItem(result)
+    } catch (err) {
+      error.value = err
+      throw err
+    }
+  }
+
+  async function resetInviteCode(classId: number) {
+    try {
+      const result = await classApi.resetInviteCode(classId)
+      await fetchDetail(classId, { force: true })
+      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      return result
+    } catch (err) {
+      error.value = err
+      throw err
+    }
+  }
+
+  async function deleteItem(classId: number) {
+    try {
+      const result = await classApi.deleteItem(classId)
+      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      return result
+    } catch (err) {
+      error.value = err
+      throw err
+    }
+  }
+
+  return { list, detail, isLoading, error, total, page, size, colleges, fetchList, fetchDetail, saveItem, updateItem, resetInviteCode, deleteItem }
+})
