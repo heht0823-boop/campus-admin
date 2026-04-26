@@ -12,6 +12,10 @@ import { useUiStore } from '@/stores/ui'
 import { authStatusLabelMap, roleLabelMap, type UserItem, type UserPayload } from '@/types/admin'
 import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
+import userIcon from '@/assets/icons/用户名.png'
+import studentIcon from '@/assets/icons/学生.png'
+import teacherIcon from '@/assets/icons/老师.png'
+import forbidIcon from '@/assets/icons/禁用.png'
 
 const usersStore = useAdminUsersStore()
 const uiStore = useUiStore()
@@ -68,24 +72,28 @@ const metricCards = computed(() => {
       value: formatCompactNumber(total.value),
       hint: '当前查询结果',
       tone: 'blue' as const,
+      icon: userIcon,
     },
     {
       title: '学生账号',
       value: formatCompactNumber(students),
       hint: '按当前页统计',
       tone: 'green' as const,
+      icon: studentIcon,
     },
     {
       title: '老师 / 管理员',
       value: `${formatCompactNumber(teachers)} / ${formatCompactNumber(admins)}`,
       hint: '教师与后台角色',
       tone: 'purple' as const,
+      icon: teacherIcon,
     },
     {
       title: '禁用账号',
       value: formatCompactNumber(disabledUsers),
       hint: '需要人工关注',
       tone: 'red' as const,
+      icon: forbidIcon,
     },
   ]
 })
@@ -286,6 +294,7 @@ onMounted(() => {
         :value="card.value"
         :hint="card.hint"
         :tone="card.tone"
+        :icon-src="card.icon"
       />
     </section>
 

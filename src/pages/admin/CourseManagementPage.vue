@@ -12,6 +12,10 @@ import { useUiStore } from '@/stores/ui'
 import { courseTypeLabelMap, type CourseItem, type CoursePayload } from '@/types/admin'
 import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime, formatPercent } from '@/utils/format'
+import courseIcon from '@/assets/icons/课程统计.png'
+import optionIcon from '@/assets/icons/选修.png'
+import occupancyIcon from '@/assets/icons/占用率.png'
+import teacherIcon from '@/assets/icons/老师.png'
 
 const coursesStore = useAdminCoursesStore()
 const usersStore = useAdminUsersStore()
@@ -57,10 +61,34 @@ const metricCards = computed(() => {
   const averageOccupancy = list.value.length ? totalOccupancy / list.value.length : 0
 
   return [
-    { title: '课程总数', value: formatCompactNumber(total.value), hint: '当前查询结果', tone: 'blue' as const },
-    { title: '选修课程', value: formatCompactNumber(electiveCount), hint: '当前页统计', tone: 'green' as const },
-    { title: '平均占用率', value: formatPercent(averageOccupancy), hint: '按当前页计算', tone: 'orange' as const },
-    { title: '已分配老师', value: formatCompactNumber(list.value.filter((item) => item.teacherName).length), hint: '支持老师用户 ID 关联', tone: 'purple' as const },
+    {
+      title: '课程总数',
+      value: formatCompactNumber(total.value),
+      hint: '当前查询结果',
+      tone: 'blue' as const,
+      icon: courseIcon,
+    },
+    {
+      title: '选修课程',
+      value: formatCompactNumber(electiveCount),
+      hint: '当前页统计',
+      tone: 'green' as const,
+      icon: optionIcon,
+    },
+    {
+      title: '平均占用率',
+      value: formatPercent(averageOccupancy),
+      hint: '按当前页计算',
+      tone: 'orange' as const,
+      icon: occupancyIcon,
+    },
+    {
+      title: '已分配老师',
+      value: formatCompactNumber(list.value.filter((item) => item.teacherName).length),
+      hint: '支持老师用户 ID 关联',
+      tone: 'purple' as const,
+      icon: teacherIcon,
+    },
   ]
 })
 
@@ -76,17 +104,22 @@ const detailItems = computed<DetailItem[]>(() => {
     { label: '学院', value: detail.value.college },
     { label: '授课老师', value: detail.value.teacherName || '--' },
     { label: '老师用户 ID', value: detail.value.teacherUserId ?? '--' },
-    { label: '容量', value: `${formatCompactNumber(detail.value.currentCount ?? 0)} / ${formatCompactNumber(detail.value.maxStudent ?? 0)}` },
+    {
+      label: '容量',
+      value: `${formatCompactNumber(detail.value.currentCount ?? 0)} / ${formatCompactNumber(detail.value.maxStudent ?? 0)}`,
+    },
     { label: '标签', value: detail.value.tags || '--' },
     { label: '课程说明', value: detail.value.description || '暂无说明', full: true },
     {
       label: '排课信息',
-      value:
-        detail.value.timetables?.length
-          ? detail.value.timetables
-              .map((item) => `第${item.weekStart}-${item.weekEnd}周 周${item.weekday} ${item.section} ${item.location} ${item.semester}`)
-              .join('\n')
-          : '暂无排课信息',
+      value: detail.value.timetables?.length
+        ? detail.value.timetables
+            .map(
+              (item) =>
+                `第${item.weekStart}-${item.weekEnd}周 周${item.weekday} ${item.section} ${item.location} ${item.semester}`,
+            )
+            .join('\n')
+        : '暂无排课信息',
       full: true,
     },
     { label: '创建时间', value: formatDateTime(detail.value.createTime), full: true },
@@ -245,6 +278,7 @@ onMounted(() => {
         :value="card.value"
         :hint="card.hint"
         :tone="card.tone"
+        :icon-src="card.icon"
       />
     </section>
 
@@ -275,7 +309,9 @@ onMounted(() => {
         >
           重置
         </button>
-        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">创建课程</button>
+        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">
+          创建课程
+        </button>
       </div>
     </section>
 
@@ -316,19 +352,48 @@ onMounted(() => {
                 <td>{{ item.college }}</td>
                 <td>
                   <div class="progress-meta">
-                    <span>{{ formatCompactNumber(item.currentCount ?? 0) }} / {{ formatCompactNumber(item.maxStudent ?? 0) }}</span>
-                    <strong>{{ formatPercent(item.maxStudent ? (((item.currentCount ?? 0) / item.maxStudent) * 100) : 0) }}</strong>
+                    <span
+                      >{{ formatCompactNumber(item.currentCount ?? 0) }} /
+                      {{ formatCompactNumber(item.maxStudent ?? 0) }}</span
+                    >
+                    <strong>{{
+                      formatPercent(
+                        item.maxStudent ? ((item.currentCount ?? 0) / item.maxStudent) * 100 : 0,
+                      )
+                    }}</strong>
                   </div>
                   <div class="progress-line">
-                    <div :style="{ width: `${item.maxStudent ? (((item.currentCount ?? 0) / item.maxStudent) * 100) : 0}%` }"></div>
+                    <div
+                      :style="{
+                        width: `${item.maxStudent ? ((item.currentCount ?? 0) / item.maxStudent) * 100 : 0}%`,
+                      }"
+                    ></div>
                   </div>
                 </td>
                 <td>{{ formatDateTime(item.createTime) }}</td>
                 <td>
                   <div class="row-actions">
-                    <button class="admin-button admin-button--secondary" type="button" @click="openDetailModal(item)">详情</button>
-                    <button class="admin-button admin-button--secondary" type="button" @click="openEditModal(item)">编辑</button>
-                    <button class="admin-button admin-button--danger" type="button" @click="handleDelete(item)">删除</button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openDetailModal(item)"
+                    >
+                      详情
+                    </button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openEditModal(item)"
+                    >
+                      编辑
+                    </button>
+                    <button
+                      class="admin-button admin-button--danger"
+                      type="button"
+                      @click="handleDelete(item)"
+                    >
+                      删除
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -366,7 +431,14 @@ onMounted(() => {
         </div>
         <div class="field">
           <label>学分</label>
-          <input v-model.number="form.credit" class="admin-input" type="number" min="0" step="0.5" required />
+          <input
+            v-model.number="form.credit"
+            class="admin-input"
+            type="number"
+            min="0"
+            step="0.5"
+            required
+          />
         </div>
         <div class="field">
           <label>所属学院</label>
@@ -376,7 +448,9 @@ onMounted(() => {
           <label>授课老师</label>
           <select v-model.number="form.teacherUserId" class="admin-select">
             <option :value="null">暂不关联</option>
-            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">{{ teacher.label }}</option>
+            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">
+              {{ teacher.label }}
+            </option>
           </select>
         </div>
         <div class="field">
@@ -385,7 +459,12 @@ onMounted(() => {
         </div>
         <div class="field field--full">
           <label>标签</label>
-          <input v-model="form.tags" class="admin-input" type="text" placeholder="多个标签请用逗号分隔" />
+          <input
+            v-model="form.tags"
+            class="admin-input"
+            type="text"
+            placeholder="多个标签请用逗号分隔"
+          />
         </div>
         <div class="field field--full">
           <label>课程说明</label>
@@ -394,14 +473,20 @@ onMounted(() => {
       </form>
 
       <template #footer="{ close }">
-        <button class="admin-button admin-button--secondary" type="button" @click="close()">取消</button>
+        <button class="admin-button admin-button--secondary" type="button" @click="close()">
+          取消
+        </button>
         <button class="admin-button admin-button--primary" type="button" @click="submitForm">
           {{ editingItem ? '保存课程' : '创建课程' }}
         </button>
       </template>
     </BaseModal>
 
-    <BaseModal v-model="detailOpen" title="课程详情" subtitle="详情直接对接课程详情接口，支持排课信息完整展示。">
+    <BaseModal
+      v-model="detailOpen"
+      title="课程详情"
+      subtitle="详情直接对接课程详情接口，支持排课信息完整展示。"
+    >
       <DetailGrid :items="detailItems" />
     </BaseModal>
   </div>

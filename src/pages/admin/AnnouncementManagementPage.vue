@@ -13,6 +13,10 @@ import { useUiStore } from '@/stores/ui'
 import type { AnnouncementItem, AnnouncementPayload } from '@/types/admin'
 import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
+import announcementIcon from '@/assets/icons/公告统计.png'
+import publishIcon from '@/assets/icons/发布.png'
+import forbidIcon from '@/assets/icons/禁用.png'
+import viewIcon from '@/assets/icons/浏览.png'
 
 const announcementsStore = useAdminAnnouncementsStore()
 const authStore = useAuthStore()
@@ -47,24 +51,28 @@ const metricCards = computed(() => [
     value: formatCompactNumber(total.value),
     hint: '当前查询结果',
     tone: 'blue' as const,
+    icon: announcementIcon,
   },
   {
-    title: '发布中',
+    title: '已发布',
     value: formatCompactNumber(list.value.filter((item) => item.status !== 0).length),
     hint: '当前页统计',
     tone: 'green' as const,
+    icon: publishIcon,
   },
   {
     title: '已下架',
     value: formatCompactNumber(list.value.filter((item) => item.status === 0).length),
     hint: '逻辑下架状态',
     tone: 'red' as const,
+    icon: forbidIcon,
   },
   {
     title: '累计浏览',
     value: formatCompactNumber(list.value.reduce((sum, item) => sum + (item.viewCount ?? 0), 0)),
     hint: '当前页浏览量汇总',
     tone: 'purple' as const,
+    icon: viewIcon,
   },
 ])
 
@@ -77,7 +85,7 @@ const detailItems = computed<DetailItem[]>(() => {
     { label: '公告分类', value: detail.value.type || '系统公告' },
     { label: '发布人', value: detail.value.publisher },
     { label: '浏览量', value: formatCompactNumber(detail.value.viewCount ?? 0) },
-    { label: '状态', value: detail.value.status === 0 ? '已下架' : '发布中' },
+    { label: '状态', value: detail.value.status === 0 ? '已下架' : '已发布' },
     { label: '发布时间', value: formatDateTime(detail.value.createTime), full: true },
     { label: '公告标题', value: detail.value.title, full: true },
     { label: '公告内容', value: detail.value.content, full: true },
@@ -212,6 +220,7 @@ onMounted(() => {
         :value="card.value"
         :hint="card.hint"
         :tone="card.tone"
+        :icon-src="card.icon"
       />
     </section>
 
@@ -278,7 +287,7 @@ onMounted(() => {
                 <td>{{ formatCompactNumber(item.viewCount ?? 0) }}</td>
                 <td>
                   <StatusChip
-                    :label="item.status === 0 ? '已下架' : '发布中'"
+                    :label="item.status === 0 ? '已下架' : '已发布'"
                     :tone="item.status === 0 ? 'danger' : 'success'"
                   />
                 </td>
@@ -349,7 +358,7 @@ onMounted(() => {
         <div v-if="editingItem" class="field">
           <label>发布状态</label>
           <select v-model.number="form.status" class="admin-select">
-            <option :value="1">发布中</option>
+            <option :value="1">已发布</option>
             <option :value="0">已下架</option>
           </select>
         </div>
@@ -383,8 +392,8 @@ onMounted(() => {
 .clamp-text {
   margin-top: 6px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  box-orient: vertical;
   overflow: hidden;
 }
 </style>

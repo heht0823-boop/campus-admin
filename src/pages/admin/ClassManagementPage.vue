@@ -13,6 +13,10 @@ import { useUiStore } from '@/stores/ui'
 import type { ClassItem, ClassPayload } from '@/types/admin'
 import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
+import classIcon from '@/assets/icons/班级管理.png'
+import studentIcon from '@/assets/icons/学生.png'
+import teacherIcon from '@/assets/icons/老师.png'
+import forbidIcon from '@/assets/icons/禁用.png'
 
 const classesStore = useAdminClassesStore()
 const usersStore = useAdminUsersStore()
@@ -57,10 +61,34 @@ const metricCards = computed(() => {
   const totalStudents = list.value.reduce((sum, item) => sum + item.studentCount, 0)
 
   return [
-    { title: '班级总数', value: formatCompactNumber(total.value), hint: '当前查询结果', tone: 'blue' as const },
-    { title: '覆盖学生', value: formatCompactNumber(totalStudents), hint: '当前列表学生总数', tone: 'green' as const },
-    { title: '已分配老师', value: formatCompactNumber(list.value.filter((item) => item.teacherName).length), hint: '班主任已配置', tone: 'purple' as const },
-    { title: '已解散班级', value: formatCompactNumber(list.value.filter((item) => item.status === 0).length), hint: '逻辑解散状态', tone: 'red' as const },
+    {
+      title: '班级总数',
+      value: formatCompactNumber(total.value),
+      hint: '当前查询结果',
+      tone: 'blue' as const,
+      icon: classIcon,
+    },
+    {
+      title: '覆盖学生',
+      value: formatCompactNumber(totalStudents),
+      hint: '当前列表学生总数',
+      tone: 'green' as const,
+      icon: studentIcon,
+    },
+    {
+      title: '已分配老师',
+      value: formatCompactNumber(list.value.filter((item) => item.teacherName).length),
+      hint: '班主任已配置',
+      tone: 'purple' as const,
+      icon: teacherIcon,
+    },
+    {
+      title: '已解散班级',
+      value: formatCompactNumber(list.value.filter((item) => item.status === 0).length),
+      hint: '逻辑解散状态',
+      tone: 'red' as const,
+      icon: forbidIcon,
+    },
   ]
 })
 
@@ -81,7 +109,10 @@ const detailItems = computed<DetailItem[]>(() => {
     { label: '学生人数', value: formatCompactNumber(detail.value.studentCount) },
     { label: '邀请码', value: detail.value.inviteCode || '--' },
     { label: '邀请码状态', value: detail.value.inviteStatus === 1 ? '有效' : '失效' },
-    { label: '邀请码到期时间', value: detail.value.inviteExpireTime ? formatDateTime(detail.value.inviteExpireTime) : '--' },
+    {
+      label: '邀请码到期时间',
+      value: detail.value.inviteExpireTime ? formatDateTime(detail.value.inviteExpireTime) : '--',
+    },
     { label: '班级状态', value: detail.value.status === 1 ? '正常' : '解散' },
     { label: '创建时间', value: formatDateTime(detail.value.createTime) },
   ]
@@ -275,7 +306,9 @@ onMounted(() => {
   <div class="admin-grid">
     <section class="section-title">
       <h1>班级管理</h1>
-      <p>维护班级主数据、班主任关联、邀请码与状态流转，所有字段均按真实管理端接口进行渲染和提交。</p>
+      <p>
+        维护班级主数据、班主任关联、邀请码与状态流转，所有字段均按真实管理端接口进行渲染和提交。
+      </p>
     </section>
 
     <section class="metric-grid">
@@ -286,6 +319,7 @@ onMounted(() => {
         :value="card.value"
         :hint="card.hint"
         :tone="card.tone"
+        :icon-src="card.icon"
       />
     </section>
 
@@ -315,7 +349,9 @@ onMounted(() => {
         >
           重置
         </button>
-        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">创建班级</button>
+        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">
+          创建班级
+        </button>
       </div>
     </section>
 
@@ -359,16 +395,43 @@ onMounted(() => {
                 <td>
                   <div>{{ formatCompactNumber(item.studentCount) }} 人</div>
                   <div class="subtle">
-                    <StatusChip :label="item.status === 1 ? '正常' : '解散'" :tone="item.status === 1 ? 'success' : 'danger'" />
+                    <StatusChip
+                      :label="item.status === 1 ? '正常' : '解散'"
+                      :tone="item.status === 1 ? 'success' : 'danger'"
+                    />
                   </div>
                 </td>
                 <td>{{ formatDateTime(item.createTime) }}</td>
                 <td>
                   <div class="row-actions">
-                    <button class="admin-button admin-button--secondary" type="button" @click="openDetailModal(item)">详情</button>
-                    <button class="admin-button admin-button--secondary" type="button" @click="openEditModal(item)">编辑</button>
-                    <button class="admin-button admin-button--secondary" type="button" @click="handleResetInvite(item)">重置邀请码</button>
-                    <button class="admin-button admin-button--danger" type="button" @click="handleDelete(item)">解散</button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openDetailModal(item)"
+                    >
+                      详情
+                    </button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openEditModal(item)"
+                    >
+                      编辑
+                    </button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="handleResetInvite(item)"
+                    >
+                      重置邀请码
+                    </button>
+                    <button
+                      class="admin-button admin-button--danger"
+                      type="button"
+                      @click="handleDelete(item)"
+                    >
+                      解散
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -399,7 +462,13 @@ onMounted(() => {
         </div>
         <div class="field">
           <label>学期</label>
-          <input v-model="form.semester" class="admin-input" type="text" required placeholder="例如：2025-2026-1" />
+          <input
+            v-model="form.semester"
+            class="admin-input"
+            type="text"
+            required
+            placeholder="例如：2025-2026-1"
+          />
         </div>
         <div class="field">
           <label>学院</label>
@@ -413,15 +482,26 @@ onMounted(() => {
           <label>班主任</label>
           <select v-model.number="form.teacherUserId" class="admin-select">
             <option :value="null">暂不关联</option>
-            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">{{ teacher.label }}</option>
+            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">
+              {{ teacher.label }}
+            </option>
           </select>
         </div>
         <div class="field">
           <label>班级头像</label>
           <div class="file-picker">
             <div class="file-picker__control">
-              <img class="file-picker__preview" :src="avatarPreview || 'https:///default.png'" alt="" />
-              <input class="admin-input" type="file" accept="image/*" @change="handleAvatarSelect" />
+              <img
+                class="file-picker__preview"
+                :src="avatarPreview || 'https:///default.png'"
+                alt=""
+              />
+              <input
+                class="admin-input"
+                type="file"
+                accept="image/*"
+                @change="handleAvatarSelect"
+              />
             </div>
             <p class="file-picker__hint">
               {{ avatarFileName || (form.avatar ? '已使用接口返回头像' : '请选择图片文件') }}
@@ -450,14 +530,20 @@ onMounted(() => {
       </form>
 
       <template #footer="{ close }">
-        <button class="admin-button admin-button--secondary" type="button" @click="close()">取消</button>
+        <button class="admin-button admin-button--secondary" type="button" @click="close()">
+          取消
+        </button>
         <button class="admin-button admin-button--primary" type="button" @click="submitForm">
           {{ editingItem ? '保存修改' : '创建班级' }}
         </button>
       </template>
     </BaseModal>
 
-    <BaseModal v-model="detailOpen" title="班级详情" subtitle="班级详情直接调用详情接口，展示邀请码和老师联系信息。">
+    <BaseModal
+      v-model="detailOpen"
+      title="班级详情"
+      subtitle="班级详情直接调用详情接口，展示邀请码和老师联系信息。"
+    >
       <DetailGrid :items="detailItems" />
     </BaseModal>
   </div>

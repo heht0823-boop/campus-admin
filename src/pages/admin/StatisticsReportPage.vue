@@ -9,7 +9,8 @@ import { formatCompactNumber, formatPercent } from '@/utils/format'
 
 const statisticsStore = useAdminStatisticsStore()
 const uiStore = useUiStore()
-const { user, classStats, course, score, card, overviewCards, isLoading, error } = storeToRefs(statisticsStore)
+const { user, classStats, course, score, card, overviewCards, isLoading, error } =
+  storeToRefs(statisticsStore)
 
 const scoreRows = computed(() => score.value?.scoreDistribution ?? [])
 const classRows = computed(() => classStats.value?.classStudentStats ?? [])
@@ -40,9 +41,12 @@ onMounted(() => {
         v-for="cardItem in overviewCards"
         :key="cardItem.label"
         :title="cardItem.label"
-        :value="typeof cardItem.value === 'number' ? formatCompactNumber(cardItem.value) : cardItem.value"
+        :value="
+          typeof cardItem.value === 'number' ? formatCompactNumber(cardItem.value) : cardItem.value
+        "
         :hint="cardItem.hint"
         :tone="cardItem.tone"
+        :icon-src="cardItem.icon"
       />
     </section>
 
@@ -64,15 +68,39 @@ onMounted(() => {
               </div>
             </div>
             <ul class="summary-list">
-              <li><span>总用户数</span><strong>{{ formatCompactNumber(user?.totalUsers ?? 0) }}</strong></li>
-              <li><span>学生</span><strong>{{ formatCompactNumber(user?.studentCount ?? 0) }}</strong></li>
-              <li><span>老师</span><strong>{{ formatCompactNumber(user?.teacherCount ?? 0) }}</strong></li>
-              <li><span>管理员</span><strong>{{ formatCompactNumber(user?.adminCount ?? 0) }}</strong></li>
-              <li><span>已实名</span><strong>{{ formatCompactNumber(user?.authenticatedCount ?? 0) }}</strong></li>
-              <li><span>活跃校园卡</span><strong>{{ formatCompactNumber(card?.activeCards ?? 0) }}</strong></li>
-              <li><span>挂失校园卡</span><strong>{{ formatCompactNumber(card?.lostCards ?? 0) }}</strong></li>
-              <li><span>本月交易笔数</span><strong>{{ formatCompactNumber(card?.monthlyTransactions ?? 0) }}</strong></li>
-              <li><span>本月交易金额</span><strong>¥ {{ formatCompactNumber(card?.monthlyAmount ?? 0) }}</strong></li>
+              <li>
+                <span>总用户数</span
+                ><strong>{{ formatCompactNumber(user?.totalUsers ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>学生</span><strong>{{ formatCompactNumber(user?.studentCount ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>老师</span><strong>{{ formatCompactNumber(user?.teacherCount ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>管理员</span><strong>{{ formatCompactNumber(user?.adminCount ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>已实名</span
+                ><strong>{{ formatCompactNumber(user?.authenticatedCount ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>活跃校园卡</span
+                ><strong>{{ formatCompactNumber(card?.activeCards ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>挂失校园卡</span
+                ><strong>{{ formatCompactNumber(card?.lostCards ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>本月交易笔数</span
+                ><strong>{{ formatCompactNumber(card?.monthlyTransactions ?? 0) }}</strong>
+              </li>
+              <li>
+                <span>本月交易金额</span
+                ><strong>¥ {{ formatCompactNumber(card?.monthlyAmount ?? 0) }}</strong>
+              </li>
             </ul>
           </article>
 
@@ -108,7 +136,11 @@ onMounted(() => {
                   <span>{{ formatCompactNumber(item.studentCount) }} 人</span>
                 </div>
                 <div class="progress-list__bar">
-                  <div :style="{ width: `${classRows.length ? (item.studentCount / Math.max(...classRows.map((entry) => entry.studentCount), 1)) * 100 : 0}%` }"></div>
+                  <div
+                    :style="{
+                      width: `${classRows.length ? (item.studentCount / Math.max(...classRows.map((entry) => entry.studentCount), 1)) * 100 : 0}%`,
+                    }"
+                  ></div>
                 </div>
               </div>
             </div>
@@ -118,14 +150,20 @@ onMounted(() => {
             <div class="report-panel__header">
               <div>
                 <h2>课程选课明细</h2>
-                <p>必修 {{ formatCompactNumber(course?.requiredCourses ?? 0) }} / 选修 {{ formatCompactNumber(course?.electiveCourses ?? 0) }}</p>
+                <p>
+                  必修 {{ formatCompactNumber(course?.requiredCourses ?? 0) }} / 选修
+                  {{ formatCompactNumber(course?.electiveCourses ?? 0) }}
+                </p>
               </div>
             </div>
             <div class="progress-list">
               <div v-for="item in courseRows" :key="item.id" class="progress-list__row">
                 <div>
                   <strong>{{ item.name }}</strong>
-                  <span>{{ formatCompactNumber(item.currentCount) }} / {{ formatCompactNumber(item.capacity) }}</span>
+                  <span
+                    >{{ formatCompactNumber(item.currentCount) }} /
+                    {{ formatCompactNumber(item.capacity) }}</span
+                  >
                 </div>
                 <div class="progress-list__bar">
                   <div :style="{ width: `${Number(item.enrollmentRate)}%` }"></div>

@@ -4,6 +4,12 @@ import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
+import dashboardIcon from '@/assets/icons/控制台.png'
+import usersIcon from '@/assets/icons/用户.png'
+import classesIcon from '@/assets/icons/班级.png'
+import coursesIcon from '@/assets/icons/课程.png'
+import announcementsIcon from '@/assets/icons/公告.png'
+import reportsIcon from '@/assets/icons/统计.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,12 +18,12 @@ const uiStore = useUiStore()
 const { user } = storeToRefs(authStore)
 
 const navItems = [
-  { label: '运行控制台', to: '/admin/dashboard', icon: 'https:///default.png' },
-  { label: '用户管理', to: '/admin/users', icon: 'https:///default.png' },
-  { label: '班级管理', to: '/admin/classes', icon: 'https:///default.png' },
-  { label: '课程管理', to: '/admin/courses', icon: 'https:///default.png' },
-  { label: '公告管理', to: '/admin/announcements', icon: 'https:///default.png' },
-  { label: '统计报表', to: '/admin/reports', icon: 'https:///default.png' },
+  { label: '运行控制台', to: '/admin/dashboard', icon: dashboardIcon },
+  { label: '用户管理', to: '/admin/users', icon: usersIcon },
+  { label: '班级管理', to: '/admin/classes', icon: classesIcon },
+  { label: '课程管理', to: '/admin/courses', icon: coursesIcon },
+  { label: '公告管理', to: '/admin/announcements', icon: announcementsIcon },
+  { label: '统计报表', to: '/admin/reports', icon: reportsIcon },
 ]
 
 const pageTitle = computed(() => (route.meta.title as string) ?? 'Campus Admin Portal')
@@ -43,7 +49,7 @@ async function logout() {
   <div class="admin-shell page-shell">
     <aside class="admin-shell__sidebar">
       <div class="brand-panel">
-        <div class="brand-panel__mark">UP</div>
+        <div class="brand-panel__mark"><img src="@/assets/logo/logo.png" alt="logo" /></div>
         <div>
           <strong>校园一站式服务</strong>
           <span>校园一站式服务管理平台</span>
