@@ -234,7 +234,11 @@ const form = reactive<AnnouncementPayload>({
   status: 1,
 })
 
-const { fieldError, isSubmitting, submit: submitForm } = useAdminForm(form, {
+const {
+  fieldError,
+  isSubmitting,
+  submit: submitForm,
+} = useAdminForm(form, {
   rules: {
     publisher: [required('发布人')],
     title: [required('公告标题')],
@@ -348,6 +352,7 @@ async function persistForm() {
       title: '确认保存公告修改？',
       message: `将更新公告《${editingItem.value.title}》的内容、分类或发布状态`,
       confirmText: '保存公告',
+      icon: publishIcon,
     })
 
     if (!ok) {
@@ -384,6 +389,7 @@ async function handleDelete(item: AnnouncementItem) {
     message: `公告《${item.title}》下架后将不再作为发布中公告展示`,
     confirmText: '下架公告',
     tone: 'danger',
+    icon: forbidIcon,
   })
 
   if (!ok) {

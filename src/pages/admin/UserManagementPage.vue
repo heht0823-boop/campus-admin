@@ -308,6 +308,7 @@ import userIcon from '@/assets/icons/用户名.png'
 import studentIcon from '@/assets/icons/学生.png'
 import teacherIcon from '@/assets/icons/老师.png'
 import forbidIcon from '@/assets/icons/禁用.png'
+import resetIcon from '@/assets/icons/重置.png'
 
 const usersStore = useAdminUsersStore()
 const uiStore = useUiStore()
@@ -510,6 +511,7 @@ async function persistForm() {
       title: '确认保存用户修改？',
       message: `将更新 ${editingItem.value.name} 的账号资料、状态或认证信息，请确认变更无误`,
       confirmText: '保存修改',
+      icon: userIcon,
     })
 
     if (!ok) {
@@ -551,6 +553,7 @@ async function handleResetPassword(item: UserItem) {
     message: `将为 ${item.name} 生成新的默认密码，原密码会立即失效`,
     confirmText: '重置密码',
     tone: 'danger',
+    icon: resetIcon,
   })
 
   if (!ok) {
@@ -571,6 +574,7 @@ async function handleDelete(item: UserItem) {
     message: `将逻辑停用 ${item.name} 的账号，用户无法继续正常使用相关服务`,
     confirmText: '删除用户',
     tone: 'danger',
+    icon: forbidIcon,
   })
 
   if (!ok) {

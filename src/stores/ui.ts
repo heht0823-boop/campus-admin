@@ -14,6 +14,7 @@ export interface ConfirmOptions {
   confirmText?: string
   cancelText?: string
   tone?: 'primary' | 'danger'
+  icon?: string
 }
 
 export interface ConfirmState extends Required<ConfirmOptions> {
@@ -29,6 +30,7 @@ export const useUiStore = defineStore('ui', () => {
     confirmText: '确认',
     cancelText: '取消',
     tone: 'primary',
+    icon: '',
   })
   const confirmResolver = ref<((value: boolean) => void) | null>(null)
 
@@ -59,6 +61,7 @@ export const useUiStore = defineStore('ui', () => {
       confirmText: options.confirmText ?? '确认',
       cancelText: options.cancelText ?? '取消',
       tone: options.tone ?? 'primary',
+      icon: options.icon ?? '',
     }
 
     return new Promise<boolean>((resolve) => {

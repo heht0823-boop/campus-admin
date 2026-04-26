@@ -2,9 +2,7 @@
   <div class="admin-grid">
     <section class="section-title">
       <h1>班级管理</h1>
-      <p>
-        维护班级主数据、班主任关联、邀请码与状态流转，所有字段均按真实管理端接口进行渲染和提交
-      </p>
+      <p>维护班级主数据、班主任关联、邀请码与状态流转，所有字段均按真实管理端接口进行渲染和提交</p>
     </section>
 
     <section class="metric-grid">
@@ -289,6 +287,8 @@ import classIcon from '@/assets/icons/班级管理.png'
 import studentIcon from '@/assets/icons/学生.png'
 import teacherIcon from '@/assets/icons/老师.png'
 import forbidIcon from '@/assets/icons/禁用.png'
+import resetIcon from '@/assets/icons/重置.png'
+import dissolveIcon from '@/assets/icons/解散.png'
 
 const classesStore = useAdminClassesStore()
 const usersStore = useAdminUsersStore()
@@ -325,12 +325,15 @@ const form = reactive<ClassPayload>({
   expireTime: '',
 })
 
-const {
-  suggestions: majorSuggestions,
-  highlightKeyword,
-} = useMajorSuggestions(toRef(form, 'major'))
+const { suggestions: majorSuggestions, highlightKeyword } = useMajorSuggestions(
+  toRef(form, 'major'),
+)
 
-const { fieldError, isSubmitting, submit: submitForm } = useAdminForm(form, {
+const {
+  fieldError,
+  isSubmitting,
+  submit: submitForm,
+} = useAdminForm(form, {
   rules: {
     name: [required('班级名称')],
     semester: [required('学期'), semester()],
@@ -512,6 +515,7 @@ async function persistForm() {
       title: '确认保存班级修改？',
       message: `将更新 ${editingItem.value.name} 的班级资料、班主任或状态，请确认字段无误`,
       confirmText: '保存修改',
+      icon: classIcon,
     })
 
     if (!ok) {
@@ -550,6 +554,7 @@ async function handleResetInvite(item: ClassItem) {
     message: `重置后 ${item.name} 的旧邀请码将不可继续使用，请同步通知相关人员`,
     confirmText: '重置邀请码',
     tone: 'danger',
+    icon: resetIcon,
   })
 
   if (!ok) {
@@ -570,6 +575,7 @@ async function handleDelete(item: ClassItem) {
     message: `将解散 ${item.name}，班级状态会变为不可用，请谨慎操作`,
     confirmText: '解散班级',
     tone: 'danger',
+    icon: dissolveIcon,
   })
 
   if (!ok) {

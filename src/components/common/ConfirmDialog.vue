@@ -10,22 +10,33 @@ const { confirmState } = storeToRefs(uiStore)
   <teleport to="body">
     <transition name="confirm-fade">
       <div v-if="confirmState.open" class="confirm-dialog" role="alertdialog" aria-modal="true">
-        <button class="confirm-dialog__backdrop" type="button" aria-label="取消操作" @click="uiStore.resolveConfirm(false)"></button>
+        <button
+          class="confirm-dialog__backdrop"
+          type="button"
+          aria-label="取消操作"
+          @click="uiStore.resolveConfirm(false)"
+        ></button>
         <section class="confirm-dialog__panel surface-card">
           <div class="confirm-dialog__icon admin-icon" aria-hidden="true">
-            <img src="https:///default.png" alt="" />
+            <img :src="confirmState.icon" alt="" />
           </div>
           <div class="confirm-dialog__content">
             <h2>{{ confirmState.title }}</h2>
             <p>{{ confirmState.message }}</p>
           </div>
           <footer class="confirm-dialog__footer">
-            <button class="admin-button admin-button--secondary" type="button" @click="uiStore.resolveConfirm(false)">
+            <button
+              class="admin-button admin-button--secondary"
+              type="button"
+              @click="uiStore.resolveConfirm(false)"
+            >
               {{ confirmState.cancelText }}
             </button>
             <button
               class="admin-button"
-              :class="confirmState.tone === 'danger' ? 'admin-button--danger' : 'admin-button--primary'"
+              :class="
+                confirmState.tone === 'danger' ? 'admin-button--danger' : 'admin-button--primary'
+              "
               type="button"
               @click="uiStore.resolveConfirm(true)"
             >

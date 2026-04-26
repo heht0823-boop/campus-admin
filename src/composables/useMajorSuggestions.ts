@@ -39,9 +39,10 @@ export function useMajorSuggestions(keyword: Ref<string>, limit = 8) {
       return []
     }
 
-    return LOCAL_MAJOR_REPOSITORY.filter((major) =>
-      major.toLowerCase().includes(normalizedKeyword),
-    ).slice(0, limit)
+    return LOCAL_MAJOR_REPOSITORY.filter((major) => {
+      const normalizedMajor = major.toLowerCase()
+      return normalizedMajor.includes(normalizedKeyword) && normalizedMajor !== normalizedKeyword
+    }).slice(0, limit)
   })
 
   return {

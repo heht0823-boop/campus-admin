@@ -256,6 +256,7 @@ import courseIcon from '@/assets/icons/课程统计.png'
 import optionIcon from '@/assets/icons/选修.png'
 import occupancyIcon from '@/assets/icons/占用率.png'
 import teacherIcon from '@/assets/icons/老师.png'
+import forbidIcon from '@/assets/icons/禁用.png'
 
 const coursesStore = useAdminCoursesStore()
 const usersStore = useAdminUsersStore()
@@ -289,7 +290,11 @@ const form = reactive<CoursePayload>({
   tags: '',
 })
 
-const { fieldError, isSubmitting, submit: submitForm } = useAdminForm(form, {
+const {
+  fieldError,
+  isSubmitting,
+  submit: submitForm,
+} = useAdminForm(form, {
   rules: {
     name: [required('课程名称')],
     credit: [minNumber('学分', 0)],
@@ -457,6 +462,7 @@ async function persistForm() {
       title: '确认保存课程修改？',
       message: `将更新 ${editingItem.value.name} 的课程资料、老师关联或容量信息，请确认字段无误`,
       confirmText: '保存课程',
+      icon: courseIcon,
     })
 
     if (!ok) {
@@ -493,6 +499,7 @@ async function handleDelete(item: CourseItem) {
     message: `将删除课程 ${item.name}，相关选课与排课展示可能受到影响`,
     confirmText: '删除课程',
     tone: 'danger',
+    icon: forbidIcon,
   })
 
   if (!ok) {
