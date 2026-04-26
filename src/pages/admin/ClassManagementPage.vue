@@ -1,5 +1,274 @@
+<template>
+  <div class="admin-grid">
+    <section class="section-title">
+      <h1>班级管理</h1>
+      <p>
+        维护班级主数据、班主任关联、邀请码与状态流转，所有字段均按真实管理端接口进行渲染和提交
+      </p>
+    </section>
+
+    <section class="metric-grid">
+      <MetricCard
+        v-for="card in metricCards"
+        :key="card.title"
+        :title="card.title"
+        :value="card.value"
+        :hint="card.hint"
+        :tone="card.tone"
+        :icon-src="card.icon"
+      />
+    </section>
+
+    <section class="surface-card">
+      <div class="admin-toolbar">
+        <input
+          v-model="filters.keyword"
+          class="admin-input toolbar-search"
+          type="text"
+          placeholder="搜索班级名、学院、专业、学期"
+          @input="debouncedLoad"
+        />
+        <select v-model="filters.college" class="admin-select">
+          <option value="">全部学院</option>
+          <option v-for="college in colleges" :key="college" :value="college">{{ college }}</option>
+        </select>
+        <button
+          class="admin-button admin-button--secondary"
+          type="button"
+          @click="
+            () => {
+              filters.keyword = ''
+              filters.college = ''
+              loadList(1)
+            }
+          "
+        >
+          重置
+        </button>
+        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">
+          创建班级
+        </button>
+      </div>
+    </section>
+
+    <section class="surface-card">
+      <DataState
+        :loading="isLoading"
+        :error="error"
+        :empty="visibleRows.length === 0"
+        loading-text="班级列表加载中..."
+        error-text="班级列表加载失败"
+        empty-text="暂无符合条件的班级数据"
+        @retry="loadList(page)"
+      >
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>班级信息</th>
+                <th>学院 / 专业</th>
+                <th>班主任</th>
+                <th>邀请码</th>
+                <th>人数 / 状态</th>
+                <th>创建时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in visibleRows" :key="item.id">
+                <td>
+                  <strong>{{ item.name }}</strong>
+                  <div class="subtle class-meta">{{ item.semester }}</div>
+                </td>
+                <td>
+                  <strong>{{ item.college }}</strong>
+                  <div class="subtle">{{ item.major }}</div>
+                </td>
+                <td>{{ item.teacherName || '未分配' }}</td>
+                <td>
+                  <strong>{{ item.inviteCode || '--' }}</strong>
+                </td>
+                <td>
+                  <div>{{ formatCompactNumber(item.studentCount) }} 人</div>
+                  <div class="subtle">
+                    <StatusChip
+                      :label="item.status === 1 ? '正常' : '解散'"
+                      :tone="item.status === 1 ? 'success' : 'danger'"
+                    />
+                  </div>
+                </td>
+                <td>{{ formatDateTime(item.createTime) }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openDetailModal(item)"
+                    >
+                      详情
+                    </button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openEditModal(item)"
+                    >
+                      编辑
+                    </button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="handleResetInvite(item)"
+                    >
+                      重置邀请码
+                    </button>
+                    <button
+                      class="admin-button admin-button--danger"
+                      type="button"
+                      @click="handleDelete(item)"
+                    >
+                      解散
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <TablePagination
+          :page="page"
+          :page-size="size"
+          :total="total"
+          :total-label="`共 ${formatCompactNumber(total)} 条记录`"
+          @change="loadList"
+        />
+      </DataState>
+    </section>
+
+    <BaseModal
+      v-model="modalOpen"
+      :title="editingItem ? '编辑班级' : '创建班级'"
+      subtitle="创建与更新都支持老师用户 ID 关联；邀请码相关字段只在创建时提交给后端"
+      width="min(980px, calc(100vw - 32px))"
+    >
+      <form class="form-grid" @submit.prevent="submitForm">
+        <div class="field">
+          <label>班级名称</label>
+          <input v-model="form.name" class="admin-input" type="text" required />
+          <p v-if="fieldError('name')" class="field__error">{{ fieldError('name') }}</p>
+        </div>
+        <div class="field">
+          <label>学期</label>
+          <input
+            v-model="form.semester"
+            class="admin-input"
+            type="text"
+            required
+            placeholder="例如：2025-2026-1"
+          />
+          <p v-if="fieldError('semester')" class="field__error">{{ fieldError('semester') }}</p>
+        </div>
+        <div class="field">
+          <label>学院</label>
+          <input v-model="form.college" class="admin-input" type="text" required />
+          <p v-if="fieldError('college')" class="field__error">{{ fieldError('college') }}</p>
+        </div>
+        <div class="field suggestion-field">
+          <label>专业</label>
+          <input v-model="form.major" class="admin-input" type="text" required />
+          <div v-if="majorSuggestions.length" class="major-suggestions">
+            <button
+              v-for="major in majorSuggestions"
+              :key="major"
+              type="button"
+              @mousedown.prevent="form.major = major"
+            >
+              <template v-for="segment in highlightKeyword(major, form.major)" :key="segment.text">
+                <mark v-if="segment.matched">{{ segment.text }}</mark>
+                <span v-else>{{ segment.text }}</span>
+              </template>
+            </button>
+          </div>
+          <p v-if="fieldError('major')" class="field__error">{{ fieldError('major') }}</p>
+        </div>
+        <div class="field">
+          <label>班主任</label>
+          <select v-model.number="form.teacherUserId" class="admin-select">
+            <option :value="null">暂不关联</option>
+            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">
+              {{ teacher.label }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label>班级头像</label>
+          <div class="file-picker">
+            <div class="file-picker__control">
+              <img
+                class="file-picker__preview"
+                :src="avatarPreview || 'https:///default.png'"
+                alt=""
+              />
+              <input
+                class="admin-input"
+                type="file"
+                accept="image/*"
+                @change="handleAvatarSelect"
+              />
+            </div>
+            <p class="file-picker__hint">
+              {{ avatarFileName || (form.avatar ? '已使用接口返回头像' : '请选择图片文件') }}
+            </p>
+          </div>
+        </div>
+
+        <template v-if="!editingItem">
+          <div class="field">
+            <label>邀请码使用上限</label>
+            <input v-model.number="form.useLimit" class="admin-input" type="number" min="1" />
+            <p v-if="fieldError('useLimit')" class="field__error">{{ fieldError('useLimit') }}</p>
+          </div>
+          <div class="field">
+            <label>邀请码失效时间</label>
+            <input v-model="form.expireTime" class="admin-input" type="datetime-local" />
+          </div>
+        </template>
+
+        <div v-if="editingItem" class="field">
+          <label>班级状态</label>
+          <select v-model.number="form.status" class="admin-select">
+            <option :value="1">正常</option>
+            <option :value="0">解散</option>
+          </select>
+        </div>
+      </form>
+
+      <template #footer="{ close }">
+        <button class="admin-button admin-button--secondary" type="button" @click="close()">
+          取消
+        </button>
+        <button
+          class="admin-button admin-button--primary"
+          type="button"
+          :disabled="isSubmitting"
+          @click="submitForm"
+        >
+          {{ isSubmitting ? '提交中...' : editingItem ? '保存修改' : '创建班级' }}
+        </button>
+      </template>
+    </BaseModal>
+
+    <BaseModal
+      v-model="detailOpen"
+      title="班级详情"
+      subtitle="班级详情直接调用详情接口，展示邀请码和老师联系信息"
+    >
+      <DetailGrid :items="detailItems" />
+    </BaseModal>
+  </div>
+</template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, toRef } from 'vue'
 import { storeToRefs } from 'pinia'
 import BaseModal from '@/components/common/BaseModal.vue'
 import DataState from '@/components/common/DataState.vue'
@@ -7,12 +276,15 @@ import DetailGrid from '@/components/common/DetailGrid.vue'
 import MetricCard from '@/components/common/MetricCard.vue'
 import StatusChip from '@/components/common/StatusChip.vue'
 import TablePagination from '@/components/common/TablePagination.vue'
+import { useAdminForm } from '@/composables/useAdminForm'
+import { useMajorSuggestions } from '@/composables/useMajorSuggestions'
 import { useAdminClassesStore } from '@/stores/adminClasses'
 import { useAdminUsersStore } from '@/stores/adminUsers'
 import { useUiStore } from '@/stores/ui'
 import type { ClassItem, ClassPayload } from '@/types/admin'
 import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
+import { positiveNumber, required, semester } from '@/utils/validators'
 import classIcon from '@/assets/icons/班级管理.png'
 import studentIcon from '@/assets/icons/学生.png'
 import teacherIcon from '@/assets/icons/老师.png'
@@ -51,6 +323,22 @@ const form = reactive<ClassPayload>({
   status: 1,
   useLimit: null,
   expireTime: '',
+})
+
+const {
+  suggestions: majorSuggestions,
+  highlightKeyword,
+} = useMajorSuggestions(toRef(form, 'major'))
+
+const { fieldError, isSubmitting, submit: submitForm } = useAdminForm(form, {
+  rules: {
+    name: [required('班级名称')],
+    semester: [required('学期'), semester()],
+    college: [required('学院')],
+    major: [required('专业')],
+    useLimit: [positiveNumber('邀请码使用上限')],
+  },
+  onSubmit: persistForm,
 })
 
 const visibleRows = computed(() =>
@@ -156,7 +444,7 @@ async function loadList(nextPage = 1) {
       { force: true },
     )
   } catch (loadError) {
-    uiStore.push(loadError instanceof Error ? loadError.message : '班级列表加载失败。', 'error')
+    uiStore.push(loadError instanceof Error ? loadError.message : '班级列表加载失败', 'error')
   }
 }
 
@@ -196,7 +484,7 @@ async function openDetailModal(item: ClassItem) {
   try {
     await classesStore.fetchDetail(item.id, { force: true })
   } catch (loadError) {
-    uiStore.push(loadError instanceof Error ? loadError.message : '班级详情加载失败。', 'error')
+    uiStore.push(loadError instanceof Error ? loadError.message : '班级详情加载失败', 'error')
   }
 }
 
@@ -218,11 +506,11 @@ function handleAvatarSelect(event: Event) {
   avatarPreview.value = URL.createObjectURL(file)
 }
 
-async function submitForm() {
+async function persistForm() {
   if (editingItem.value) {
     const ok = await uiStore.confirm({
       title: '确认保存班级修改？',
-      message: `将更新 ${editingItem.value.name} 的班级资料、班主任或状态，请确认字段无误。`,
+      message: `将更新 ${editingItem.value.name} 的班级资料、班主任或状态，请确认字段无误`,
       confirmText: '保存修改',
     })
 
@@ -242,7 +530,7 @@ async function submitForm() {
 
     if (editingItem.value) {
       await classesStore.updateItem(editingItem.value.id, payload)
-      uiStore.push('班级信息已更新。', 'success')
+      uiStore.push('班级信息已更新', 'success')
     } else {
       const createPayload = { ...payload }
       delete createPayload.status
@@ -252,14 +540,14 @@ async function submitForm() {
 
     modalOpen.value = false
   } catch (submitError) {
-    uiStore.push(submitError instanceof Error ? submitError.message : '班级保存失败。', 'error')
+    uiStore.push(submitError instanceof Error ? submitError.message : '班级保存失败', 'error')
   }
 }
 
 async function handleResetInvite(item: ClassItem) {
   const ok = await uiStore.confirm({
     title: '确认重置邀请码？',
-    message: `重置后 ${item.name} 的旧邀请码将不可继续使用，请同步通知相关人员。`,
+    message: `重置后 ${item.name} 的旧邀请码将不可继续使用，请同步通知相关人员`,
     confirmText: '重置邀请码',
     tone: 'danger',
   })
@@ -272,14 +560,14 @@ async function handleResetInvite(item: ClassItem) {
     const result = await classesStore.resetInviteCode(item.id)
     uiStore.push(`邀请码已重置，新邀请码 ${result.inviteCode}`, 'success')
   } catch (actionError) {
-    uiStore.push(actionError instanceof Error ? actionError.message : '邀请码重置失败。', 'error')
+    uiStore.push(actionError instanceof Error ? actionError.message : '邀请码重置失败', 'error')
   }
 }
 
 async function handleDelete(item: ClassItem) {
   const ok = await uiStore.confirm({
     title: '确认解散班级？',
-    message: `将解散 ${item.name}，班级状态会变为不可用，请谨慎操作。`,
+    message: `将解散 ${item.name}，班级状态会变为不可用，请谨慎操作`,
     confirmText: '解散班级',
     tone: 'danger',
   })
@@ -292,7 +580,7 @@ async function handleDelete(item: ClassItem) {
     const result = await classesStore.deleteItem(item.id)
     uiStore.push(result.message, 'success')
   } catch (actionError) {
-    uiStore.push(actionError instanceof Error ? actionError.message : '班级删除失败。', 'error')
+    uiStore.push(actionError instanceof Error ? actionError.message : '班级删除失败', 'error')
   }
 }
 
@@ -301,254 +589,6 @@ onMounted(() => {
   loadList()
 })
 </script>
-
-<template>
-  <div class="admin-grid">
-    <section class="section-title">
-      <h1>班级管理</h1>
-      <p>
-        维护班级主数据、班主任关联、邀请码与状态流转，所有字段均按真实管理端接口进行渲染和提交。
-      </p>
-    </section>
-
-    <section class="metric-grid">
-      <MetricCard
-        v-for="card in metricCards"
-        :key="card.title"
-        :title="card.title"
-        :value="card.value"
-        :hint="card.hint"
-        :tone="card.tone"
-        :icon-src="card.icon"
-      />
-    </section>
-
-    <section class="surface-card">
-      <div class="admin-toolbar">
-        <input
-          v-model="filters.keyword"
-          class="admin-input toolbar-search"
-          type="text"
-          placeholder="搜索班级名、学院、专业、学期"
-          @input="debouncedLoad"
-        />
-        <select v-model="filters.college" class="admin-select">
-          <option value="">全部学院</option>
-          <option v-for="college in colleges" :key="college" :value="college">{{ college }}</option>
-        </select>
-        <button
-          class="admin-button admin-button--secondary"
-          type="button"
-          @click="
-            () => {
-              filters.keyword = ''
-              filters.college = ''
-              loadList(1)
-            }
-          "
-        >
-          重置
-        </button>
-        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">
-          创建班级
-        </button>
-      </div>
-    </section>
-
-    <section class="surface-card">
-      <DataState
-        :loading="isLoading"
-        :error="error"
-        :empty="visibleRows.length === 0"
-        loading-text="班级列表加载中..."
-        error-text="班级列表加载失败。"
-        empty-text="暂无符合条件的班级数据。"
-        @retry="loadList(page)"
-      >
-        <div class="admin-table-wrapper">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>班级信息</th>
-                <th>学院 / 专业</th>
-                <th>班主任</th>
-                <th>邀请码</th>
-                <th>人数 / 状态</th>
-                <th>创建时间</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in visibleRows" :key="item.id">
-                <td>
-                  <strong>{{ item.name }}</strong>
-                  <div class="subtle class-meta">{{ item.semester }}</div>
-                </td>
-                <td>
-                  <strong>{{ item.college }}</strong>
-                  <div class="subtle">{{ item.major }}</div>
-                </td>
-                <td>{{ item.teacherName || '未分配' }}</td>
-                <td>
-                  <strong>{{ item.inviteCode || '--' }}</strong>
-                </td>
-                <td>
-                  <div>{{ formatCompactNumber(item.studentCount) }} 人</div>
-                  <div class="subtle">
-                    <StatusChip
-                      :label="item.status === 1 ? '正常' : '解散'"
-                      :tone="item.status === 1 ? 'success' : 'danger'"
-                    />
-                  </div>
-                </td>
-                <td>{{ formatDateTime(item.createTime) }}</td>
-                <td>
-                  <div class="row-actions">
-                    <button
-                      class="admin-button admin-button--secondary"
-                      type="button"
-                      @click="openDetailModal(item)"
-                    >
-                      详情
-                    </button>
-                    <button
-                      class="admin-button admin-button--secondary"
-                      type="button"
-                      @click="openEditModal(item)"
-                    >
-                      编辑
-                    </button>
-                    <button
-                      class="admin-button admin-button--secondary"
-                      type="button"
-                      @click="handleResetInvite(item)"
-                    >
-                      重置邀请码
-                    </button>
-                    <button
-                      class="admin-button admin-button--danger"
-                      type="button"
-                      @click="handleDelete(item)"
-                    >
-                      解散
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <TablePagination
-          :page="page"
-          :page-size="size"
-          :total="total"
-          :total-label="`共 ${formatCompactNumber(total)} 条记录`"
-          @change="loadList"
-        />
-      </DataState>
-    </section>
-
-    <BaseModal
-      v-model="modalOpen"
-      :title="editingItem ? '编辑班级' : '创建班级'"
-      subtitle="创建与更新都支持老师用户 ID 关联；邀请码相关字段只在创建时提交给后端。"
-      width="min(980px, calc(100vw - 32px))"
-    >
-      <form class="form-grid" @submit.prevent="submitForm">
-        <div class="field">
-          <label>班级名称</label>
-          <input v-model="form.name" class="admin-input" type="text" required />
-        </div>
-        <div class="field">
-          <label>学期</label>
-          <input
-            v-model="form.semester"
-            class="admin-input"
-            type="text"
-            required
-            placeholder="例如：2025-2026-1"
-          />
-        </div>
-        <div class="field">
-          <label>学院</label>
-          <input v-model="form.college" class="admin-input" type="text" required />
-        </div>
-        <div class="field">
-          <label>专业</label>
-          <input v-model="form.major" class="admin-input" type="text" required />
-        </div>
-        <div class="field">
-          <label>班主任</label>
-          <select v-model.number="form.teacherUserId" class="admin-select">
-            <option :value="null">暂不关联</option>
-            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">
-              {{ teacher.label }}
-            </option>
-          </select>
-        </div>
-        <div class="field">
-          <label>班级头像</label>
-          <div class="file-picker">
-            <div class="file-picker__control">
-              <img
-                class="file-picker__preview"
-                :src="avatarPreview || 'https:///default.png'"
-                alt=""
-              />
-              <input
-                class="admin-input"
-                type="file"
-                accept="image/*"
-                @change="handleAvatarSelect"
-              />
-            </div>
-            <p class="file-picker__hint">
-              {{ avatarFileName || (form.avatar ? '已使用接口返回头像' : '请选择图片文件') }}
-            </p>
-          </div>
-        </div>
-
-        <template v-if="!editingItem">
-          <div class="field">
-            <label>邀请码使用上限</label>
-            <input v-model.number="form.useLimit" class="admin-input" type="number" min="1" />
-          </div>
-          <div class="field">
-            <label>邀请码失效时间</label>
-            <input v-model="form.expireTime" class="admin-input" type="datetime-local" />
-          </div>
-        </template>
-
-        <div v-if="editingItem" class="field">
-          <label>班级状态</label>
-          <select v-model.number="form.status" class="admin-select">
-            <option :value="1">正常</option>
-            <option :value="0">解散</option>
-          </select>
-        </div>
-      </form>
-
-      <template #footer="{ close }">
-        <button class="admin-button admin-button--secondary" type="button" @click="close()">
-          取消
-        </button>
-        <button class="admin-button admin-button--primary" type="button" @click="submitForm">
-          {{ editingItem ? '保存修改' : '创建班级' }}
-        </button>
-      </template>
-    </BaseModal>
-
-    <BaseModal
-      v-model="detailOpen"
-      title="班级详情"
-      subtitle="班级详情直接调用详情接口，展示邀请码和老师联系信息。"
-    >
-      <DetailGrid :items="detailItems" />
-    </BaseModal>
-  </div>
-</template>
-
 <style scoped lang="scss">
 .toolbar-search {
   flex: 1 1 320px;

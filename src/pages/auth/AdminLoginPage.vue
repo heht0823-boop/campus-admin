@@ -1,8 +1,68 @@
+<template>
+  <div class="login-page">
+    <section class="login-page__panel surface-card">
+      <aside class="login-page__intro">
+        <div class="login-page__brand">校园一站式服务</div>
+        <h1>University One-Stop</h1>
+        <p>
+          管理端会直接对接真实管理员接口，统一处理用户、班级、课程、公告与统计报表的全流程操作
+        </p>
+        <ul>
+          <li>仅允许管理员账号访问</li>
+          <li>所有页面围绕真实接口字段渲染</li>
+          <li>支持稳定的增删改查与结果反馈</li>
+        </ul>
+      </aside>
+
+      <div class="login-page__form">
+        <div class="section-title">
+          <h1>管理员登录</h1>
+          <p>请输入管理员学号/工号与密码</p>
+        </div>
+
+        <form class="login-page__fields" @submit.prevent="handleSubmit">
+          <div class="field">
+            <label for="studentId">学号 / 工号</label>
+            <input
+              id="studentId"
+              v-model="form.studentId"
+              class="admin-input"
+              type="text"
+              placeholder="例如：AD2024001"
+            />
+            <p v-if="fieldError('studentId')" class="field__error">{{ fieldError('studentId') }}</p>
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <input
+              id="password"
+              v-model="form.password"
+              class="admin-input"
+              type="password"
+              placeholder="请输入密码"
+            />
+            <p v-if="fieldError('password')" class="field__error">{{ fieldError('password') }}</p>
+          </div>
+
+          <button
+            class="admin-button admin-button--primary login-page__submit"
+            type="submit"
+            :disabled="authStore.isLoading || isSubmitting"
+          >
+            {{ authStore.isLoading || isSubmitting ? '登录中...' : '进入管理台' }}
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+</template>
 <script setup lang="ts">
 import { onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAdminForm } from '@/composables/useAdminForm'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
+import { accountId, required } from '@/utils/validators'
 
 const authStore = useAuthStore()
 const uiStore = useUiStore()
@@ -14,65 +74,34 @@ const form = reactive({
   password: '',
 })
 
-async function handleSubmit() {
+const { fieldError, isSubmitting, submit: handleSubmit } = useAdminForm(form, {
+  rules: {
+    studentId: [required('学号或工号'), accountId()],
+    password: [required('密码')],
+  },
+  onSubmit: submitLogin,
+})
+
+async function submitLogin() {
   try {
     await authStore.signIn({ studentId: form.studentId.trim(), password: form.password })
-    uiStore.push('登录成功，欢迎进入管理端。', 'success')
+    uiStore.push('登录成功，欢迎进入管理端', 'success')
 
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/admin/dashboard'
+    const redirect =
+      typeof route.query.redirect === 'string' ? route.query.redirect : '/admin/dashboard'
     router.replace(redirect)
   } catch (error) {
-    uiStore.push(error instanceof Error ? error.message : '登录失败，请检查账号信息。', 'error')
+    uiStore.push(error instanceof Error ? error.message : '登录失败，请检查账号信息', 'error')
   }
 }
 
 onMounted(() => {
   if (route.query.reason === 'forbidden') {
-    uiStore.push('只有管理员账号可以访问后台管理系统。', 'error')
+    uiStore.push('只有管理员账号可以访问后台管理系统', 'error')
     router.replace('/login')
   }
 })
 </script>
-
-<template>
-  <div class="login-page">
-    <section class="login-page__panel surface-card">
-      <aside class="login-page__intro">
-        <div class="login-page__brand">校园一站式服务</div>
-        <h1>University One-Stop</h1>
-        <p>管理端会直接对接真实管理员接口，统一处理用户、班级、课程、公告与统计报表的全流程操作。</p>
-        <ul>
-          <li>仅允许管理员账号访问</li>
-          <li>所有页面围绕真实接口字段渲染</li>
-          <li>支持稳定的增删改查与结果反馈</li>
-        </ul>
-      </aside>
-
-      <div class="login-page__form">
-        <div class="section-title">
-          <h1>管理员登录</h1>
-          <p>请输入管理员学号/工号与密码。</p>
-        </div>
-
-        <form class="login-page__fields" @submit.prevent="handleSubmit">
-          <div class="field">
-            <label for="studentId">学号 / 工号</label>
-            <input id="studentId" v-model="form.studentId" class="admin-input" type="text" placeholder="例如：AD2024001" />
-          </div>
-          <div class="field">
-            <label for="password">密码</label>
-            <input id="password" v-model="form.password" class="admin-input" type="password" placeholder="请输入密码" />
-          </div>
-
-          <button class="admin-button admin-button--primary login-page__submit" type="submit" :disabled="authStore.isLoading">
-            {{ authStore.isLoading ? '登录中...' : '进入管理台' }}
-          </button>
-        </form>
-      </div>
-    </section>
-  </div>
-</template>
-
 <style scoped lang="scss">
 .login-page {
   min-height: 100vh;

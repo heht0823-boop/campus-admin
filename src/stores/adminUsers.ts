@@ -1,7 +1,13 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import * as userApi from '@/apis/adminUsers'
-import type { CreateUserResult, ResetPasswordResult, UserItem, UserListParams, UserPayload } from '@/types/admin'
+import type {
+  CreateUserResult,
+  ResetPasswordResult,
+  UserItem,
+  UserListParams,
+  UserPayload,
+} from '@/types/admin'
 import { authStatusLabelMap, roleLabelMap } from '@/types/admin'
 
 export const useAdminUsersStore = defineStore('admin-users', () => {
@@ -17,7 +23,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   const teacherOptions = computed(() =>
     list.value
       .filter((item) => item.role === 2)
-      .map((item) => ({ label: `${item.name} (${item.studentId ?? '未分配工号'})`, value: item.id })),
+      .map((item) => ({
+        label: `${item.name} (${item.studentId ?? '未分配工号'})`,
+        value: item.id,
+      })),
   )
 
   function normalizeItem(item: UserItem) {
@@ -29,7 +38,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     }
   }
 
-  async function fetchList(params: Partial<UserListParams> = {}, options: { force?: boolean } = {}) {
+  async function fetchList(
+    params: Partial<UserListParams> = {},
+    options: { force?: boolean } = {},
+  ) {
     const nextPage = params.page ?? page.value
     const nextPageSize = params.pageSize ?? size.value
     const nextKeyword = params.keyword ?? lastKeyword.value
@@ -85,7 +97,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   async function saveItem(payload: UserPayload) {
     try {
       const result = await userApi.save(payload)
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value }, { force: true })
+      await fetchList(
+        { page: 1, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value },
+        { force: true },
+      )
       return result as CreateUserResult
     } catch (err) {
       error.value = err
@@ -96,7 +111,15 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   async function updateItem(userId: number, payload: Partial<UserPayload>) {
     try {
       const result = await userApi.update(userId, payload)
-      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value }, { force: true })
+      await fetchList(
+        {
+          page: page.value,
+          pageSize: size.value,
+          keyword: lastKeyword.value,
+          role: lastRole.value,
+        },
+        { force: true },
+      )
       return normalizeItem(result)
     } catch (err) {
       error.value = err
@@ -107,7 +130,10 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   async function deleteItem(userId: number) {
     try {
       const result = await userApi.deleteItem(userId)
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value }, { force: true })
+      await fetchList(
+        { page: 1, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value },
+        { force: true },
+      )
       return result
     } catch (err) {
       error.value = err

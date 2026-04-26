@@ -1,34 +1,3 @@
-<script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { storeToRefs } from 'pinia'
-import DataState from '@/components/common/DataState.vue'
-import MetricCard from '@/components/common/MetricCard.vue'
-import { useAdminStatisticsStore } from '@/stores/adminStatistics'
-import { useUiStore } from '@/stores/ui'
-import { formatCompactNumber, formatPercent } from '@/utils/format'
-
-const statisticsStore = useAdminStatisticsStore()
-const uiStore = useUiStore()
-const { user, classStats, course, score, card, overviewCards, isLoading, error } =
-  storeToRefs(statisticsStore)
-
-const scoreRows = computed(() => score.value?.scoreDistribution ?? [])
-const classRows = computed(() => classStats.value?.classStudentStats ?? [])
-const courseRows = computed(() => course.value?.courseEnrollment ?? [])
-
-async function loadData(force = false) {
-  try {
-    await statisticsStore.fetchOverview({ force })
-  } catch (loadError) {
-    uiStore.push(loadError instanceof Error ? loadError.message : '报表加载失败。', 'error')
-  }
-}
-
-onMounted(() => {
-  loadData()
-})
-</script>
-
 <template>
   <div class="admin-grid">
     <section class="section-title">
@@ -177,7 +146,36 @@ onMounted(() => {
     </section>
   </div>
 </template>
+<script setup lang="ts">
+import { computed, onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
+import DataState from '@/components/common/DataState.vue'
+import MetricCard from '@/components/common/MetricCard.vue'
+import { useAdminStatisticsStore } from '@/stores/adminStatistics'
+import { useUiStore } from '@/stores/ui'
+import { formatCompactNumber, formatPercent } from '@/utils/format'
 
+const statisticsStore = useAdminStatisticsStore()
+const uiStore = useUiStore()
+const { user, classStats, course, score, card, overviewCards, isLoading, error } =
+  storeToRefs(statisticsStore)
+
+const scoreRows = computed(() => score.value?.scoreDistribution ?? [])
+const classRows = computed(() => classStats.value?.classStudentStats ?? [])
+const courseRows = computed(() => course.value?.courseEnrollment ?? [])
+
+async function loadData(force = false) {
+  try {
+    await statisticsStore.fetchOverview({ force })
+  } catch (loadError) {
+    uiStore.push(loadError instanceof Error ? loadError.message : '报表加载失败。', 'error')
+  }
+}
+
+onMounted(() => {
+  loadData()
+})
+</script>
 <style scoped lang="scss">
 .report-grid {
   display: grid;

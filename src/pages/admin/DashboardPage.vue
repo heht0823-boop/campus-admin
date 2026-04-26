@@ -1,64 +1,3 @@
-<script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { storeToRefs } from 'pinia'
-import DataState from '@/components/common/DataState.vue'
-import MetricCard from '@/components/common/MetricCard.vue'
-import { useAdminStatisticsStore } from '@/stores/adminStatistics'
-import { useUiStore } from '@/stores/ui'
-import { formatCompactNumber, formatPercent } from '@/utils/format'
-
-const statisticsStore = useAdminStatisticsStore()
-const uiStore = useUiStore()
-const { overviewCards, user, classStats, course, score, card, isLoading, error } =
-  storeToRefs(statisticsStore)
-
-const topClasses = computed(() => classStats.value?.classStudentStats ?? [])
-const topCourses = computed(() => course.value?.courseEnrollment ?? [])
-const scoreDistribution = computed(() => score.value?.scoreDistribution ?? [])
-const maxClassCount = computed(() =>
-  Math.max(...topClasses.value.map((item) => item.studentCount), 1),
-)
-const maxScoreCount = computed(() =>
-  Math.max(...scoreDistribution.value.map((item) => item.count), 1),
-)
-const roleSegments = computed(() => {
-  const total = Math.max(user.value?.totalUsers ?? 0, 1)
-
-  return [
-    { label: '学生', value: user.value?.studentCount ?? 0, color: '#2f67e7' },
-    { label: '老师', value: user.value?.teacherCount ?? 0, color: '#12a26b' },
-    { label: '管理员', value: user.value?.adminCount ?? 0, color: '#ff9f1c' },
-  ].map((item) => ({
-    ...item,
-    percent: (item.value / total) * 100,
-  }))
-})
-const roleChartStyle = computed(() => {
-  let cursor = 0
-  const stops = roleSegments.value.map((item) => {
-    const start = cursor
-    cursor += item.percent
-    return `${item.color} ${start}% ${cursor}%`
-  })
-
-  return {
-    background: `radial-gradient(circle, #fff 0 52%, transparent 53%), conic-gradient(${stops.join(', ')})`,
-  }
-})
-
-async function loadData(force = false) {
-  try {
-    await statisticsStore.fetchOverview({ force })
-  } catch (loadError) {
-    uiStore.push(loadError instanceof Error ? loadError.message : '统计数据加载失败。', 'error')
-  }
-}
-
-onMounted(() => {
-  loadData()
-})
-</script>
-
 <template>
   <div class="admin-grid">
     <section class="section-title">
@@ -232,7 +171,66 @@ onMounted(() => {
     </section>
   </div>
 </template>
+<script setup lang="ts">
+import { computed, onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
+import DataState from '@/components/common/DataState.vue'
+import MetricCard from '@/components/common/MetricCard.vue'
+import { useAdminStatisticsStore } from '@/stores/adminStatistics'
+import { useUiStore } from '@/stores/ui'
+import { formatCompactNumber, formatPercent } from '@/utils/format'
 
+const statisticsStore = useAdminStatisticsStore()
+const uiStore = useUiStore()
+const { overviewCards, user, classStats, course, score, card, isLoading, error } =
+  storeToRefs(statisticsStore)
+
+const topClasses = computed(() => classStats.value?.classStudentStats ?? [])
+const topCourses = computed(() => course.value?.courseEnrollment ?? [])
+const scoreDistribution = computed(() => score.value?.scoreDistribution ?? [])
+const maxClassCount = computed(() =>
+  Math.max(...topClasses.value.map((item) => item.studentCount), 1),
+)
+const maxScoreCount = computed(() =>
+  Math.max(...scoreDistribution.value.map((item) => item.count), 1),
+)
+const roleSegments = computed(() => {
+  const total = Math.max(user.value?.totalUsers ?? 0, 1)
+
+  return [
+    { label: '学生', value: user.value?.studentCount ?? 0, color: '#2f67e7' },
+    { label: '老师', value: user.value?.teacherCount ?? 0, color: '#12a26b' },
+    { label: '管理员', value: user.value?.adminCount ?? 0, color: '#ff9f1c' },
+  ].map((item) => ({
+    ...item,
+    percent: (item.value / total) * 100,
+  }))
+})
+const roleChartStyle = computed(() => {
+  let cursor = 0
+  const stops = roleSegments.value.map((item) => {
+    const start = cursor
+    cursor += item.percent
+    return `${item.color} ${start}% ${cursor}%`
+  })
+
+  return {
+    background: `radial-gradient(circle, #fff 0 52%, transparent 53%), conic-gradient(${stops.join(', ')})`,
+  }
+})
+
+async function loadData(force = false) {
+  try {
+    await statisticsStore.fetchOverview({ force })
+  } catch (loadError) {
+    uiStore.push(loadError instanceof Error ? loadError.message : '统计数据加载失败。', 'error')
+  }
+}
+
+onMounted(() => {
+  loadData()
+})
+</script>
 <style scoped lang="scss">
 .dashboard-grid {
   display: grid;

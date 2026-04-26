@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { stripTrailingPunctuation } from '@/utils/validators'
 
 export interface MessageItem {
   id: number
@@ -35,7 +36,7 @@ export const useUiStore = defineStore('ui', () => {
     const item: MessageItem = {
       id: Date.now() + Math.floor(Math.random() * 1000),
       tone,
-      text,
+      text: stripTrailingPunctuation(text),
     }
 
     messages.value = [...messages.value, item]
@@ -53,8 +54,8 @@ export const useUiStore = defineStore('ui', () => {
 
     confirmState.value = {
       open: true,
-      title: options.title,
-      message: options.message,
+      title: stripTrailingPunctuation(options.title),
+      message: stripTrailingPunctuation(options.message),
       confirmText: options.confirmText ?? '确认',
       cancelText: options.cancelText ?? '取消',
       tone: options.tone ?? 'primary',

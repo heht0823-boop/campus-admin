@@ -1,3 +1,240 @@
+<template>
+  <div class="admin-grid">
+    <section class="section-title">
+      <h1>课程管理</h1>
+      <p>管理课程基础资料、授课老师、标签与容量信息，详情页会读取真实课程排课字段并完整展示</p>
+    </section>
+
+    <section class="metric-grid">
+      <MetricCard
+        v-for="card in metricCards"
+        :key="card.title"
+        :title="card.title"
+        :value="card.value"
+        :hint="card.hint"
+        :tone="card.tone"
+        :icon-src="card.icon"
+      />
+    </section>
+
+    <section class="surface-card">
+      <div class="admin-toolbar">
+        <input
+          v-model="filters.keyword"
+          class="admin-input toolbar-search"
+          type="text"
+          placeholder="搜索课程名、学院、标签"
+          @input="debouncedLoad"
+        />
+        <select v-model="filters.type" class="admin-select" @change="loadList(1)">
+          <option value="">全部类型</option>
+          <option value="1">必修</option>
+          <option value="2">选修</option>
+        </select>
+        <button
+          class="admin-button admin-button--secondary"
+          type="button"
+          @click="
+            () => {
+              filters.keyword = ''
+              filters.type = ''
+              loadList(1)
+            }
+          "
+        >
+          重置
+        </button>
+        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">
+          创建课程
+        </button>
+      </div>
+    </section>
+
+    <section class="surface-card">
+      <DataState
+        :loading="isLoading"
+        :error="error"
+        :empty="list.length === 0"
+        loading-text="课程列表加载中..."
+        error-text="课程列表加载失败"
+        empty-text="暂无课程数据"
+        @retry="loadList(page)"
+      >
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>课程信息</th>
+                <th>类型 / 学分</th>
+                <th>授课老师</th>
+                <th>学院</th>
+                <th>容量进度</th>
+                <th>创建时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in list" :key="item.id">
+                <td>
+                  <strong>{{ item.name }}</strong>
+                  <div class="subtle course-tags">{{ item.tags || '暂无标签' }}</div>
+                </td>
+                <td>
+                  <div>{{ courseTypeLabelMap[item.type] ?? '未知' }}</div>
+                  <div class="subtle">{{ item.credit }} 学分</div>
+                </td>
+                <td>{{ item.teacherName || '未分配' }}</td>
+                <td>{{ item.college }}</td>
+                <td>
+                  <div class="progress-meta">
+                    <span
+                      >{{ formatCompactNumber(item.currentCount ?? 0) }} /
+                      {{ formatCompactNumber(item.maxStudent ?? 0) }}</span
+                    >
+                    <strong>{{
+                      formatPercent(
+                        item.maxStudent ? ((item.currentCount ?? 0) / item.maxStudent) * 100 : 0,
+                      )
+                    }}</strong>
+                  </div>
+                  <div class="progress-line">
+                    <div
+                      :style="{
+                        width: `${item.maxStudent ? ((item.currentCount ?? 0) / item.maxStudent) * 100 : 0}%`,
+                      }"
+                    ></div>
+                  </div>
+                </td>
+                <td>{{ formatDateTime(item.createTime) }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openDetailModal(item)"
+                    >
+                      详情
+                    </button>
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openEditModal(item)"
+                    >
+                      编辑
+                    </button>
+                    <button
+                      class="admin-button admin-button--danger"
+                      type="button"
+                      @click="handleDelete(item)"
+                    >
+                      删除
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <TablePagination
+          :page="page"
+          :page-size="size"
+          :total="total"
+          :total-label="`共 ${formatCompactNumber(total)} 条记录`"
+          @change="loadList"
+        />
+      </DataState>
+    </section>
+
+    <BaseModal
+      v-model="modalOpen"
+      :title="editingItem ? '编辑课程' : '创建课程'"
+      subtitle="课程创建与更新统一走课程管理接口，老师关联优先使用老师用户 ID"
+      width="min(980px, calc(100vw - 32px))"
+    >
+      <form class="form-grid" @submit.prevent="submitForm">
+        <div class="field">
+          <label>课程名称</label>
+          <input v-model="form.name" class="admin-input" type="text" required />
+          <p v-if="fieldError('name')" class="field__error">{{ fieldError('name') }}</p>
+        </div>
+        <div class="field">
+          <label>课程类型</label>
+          <select v-model.number="form.type" class="admin-select">
+            <option :value="1">必修</option>
+            <option :value="2">选修</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>学分</label>
+          <input
+            v-model.number="form.credit"
+            class="admin-input"
+            type="number"
+            min="0"
+            step="0.5"
+            required
+          />
+          <p v-if="fieldError('credit')" class="field__error">{{ fieldError('credit') }}</p>
+        </div>
+        <div class="field">
+          <label>所属学院</label>
+          <input v-model="form.college" class="admin-input" type="text" required />
+          <p v-if="fieldError('college')" class="field__error">{{ fieldError('college') }}</p>
+        </div>
+        <div class="field">
+          <label>授课老师</label>
+          <select v-model.number="form.teacherUserId" class="admin-select">
+            <option :value="null">暂不关联</option>
+            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">
+              {{ teacher.label }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label>最大选课人数</label>
+          <input v-model.number="form.maxStudent" class="admin-input" type="number" min="1" />
+          <p v-if="fieldError('maxStudent')" class="field__error">{{ fieldError('maxStudent') }}</p>
+        </div>
+        <div class="field field--full">
+          <label>标签</label>
+          <input
+            v-model="form.tags"
+            class="admin-input"
+            type="text"
+            placeholder="多个标签请用逗号分隔"
+          />
+        </div>
+        <div class="field field--full">
+          <label>课程说明</label>
+          <RichTextEditor v-model="form.description" />
+        </div>
+      </form>
+
+      <template #footer="{ close }">
+        <button class="admin-button admin-button--secondary" type="button" @click="close()">
+          取消
+        </button>
+        <button
+          class="admin-button admin-button--primary"
+          type="button"
+          :disabled="isSubmitting"
+          @click="submitForm"
+        >
+          {{ isSubmitting ? '提交中...' : editingItem ? '保存课程' : '创建课程' }}
+        </button>
+      </template>
+    </BaseModal>
+
+    <BaseModal
+      v-model="detailOpen"
+      title="课程详情"
+      subtitle="详情直接对接课程详情接口，支持排课信息完整展示"
+    >
+      <DetailGrid :items="detailItems" />
+    </BaseModal>
+  </div>
+</template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -5,13 +242,16 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import DataState from '@/components/common/DataState.vue'
 import DetailGrid from '@/components/common/DetailGrid.vue'
 import MetricCard from '@/components/common/MetricCard.vue'
+import RichTextEditor from '@/components/common/RichTextEditor.vue'
 import TablePagination from '@/components/common/TablePagination.vue'
+import { useAdminForm } from '@/composables/useAdminForm'
 import { useAdminCoursesStore } from '@/stores/adminCourses'
 import { useAdminUsersStore } from '@/stores/adminUsers'
 import { useUiStore } from '@/stores/ui'
 import { courseTypeLabelMap, type CourseItem, type CoursePayload } from '@/types/admin'
 import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime, formatPercent } from '@/utils/format'
+import { minNumber, positiveNumber, required } from '@/utils/validators'
 import courseIcon from '@/assets/icons/课程统计.png'
 import optionIcon from '@/assets/icons/选修.png'
 import occupancyIcon from '@/assets/icons/占用率.png'
@@ -47,6 +287,16 @@ const form = reactive<CoursePayload>({
   maxStudent: null,
   description: '',
   tags: '',
+})
+
+const { fieldError, isSubmitting, submit: submitForm } = useAdminForm(form, {
+  rules: {
+    name: [required('课程名称')],
+    credit: [minNumber('学分', 0)],
+    college: [required('所属学院')],
+    maxStudent: [positiveNumber('最大选课人数')],
+  },
+  onSubmit: persistForm,
 })
 
 const metricCards = computed(() => {
@@ -163,7 +413,7 @@ async function loadList(nextPage = 1) {
       { force: true },
     )
   } catch (loadError) {
-    uiStore.push(loadError instanceof Error ? loadError.message : '课程列表加载失败。', 'error')
+    uiStore.push(loadError instanceof Error ? loadError.message : '课程列表加载失败', 'error')
   }
 }
 
@@ -197,15 +447,15 @@ async function openDetailModal(item: CourseItem) {
   try {
     await coursesStore.fetchDetail(item.id, { force: true })
   } catch (loadError) {
-    uiStore.push(loadError instanceof Error ? loadError.message : '课程详情加载失败。', 'error')
+    uiStore.push(loadError instanceof Error ? loadError.message : '课程详情加载失败', 'error')
   }
 }
 
-async function submitForm() {
+async function persistForm() {
   if (editingItem.value) {
     const ok = await uiStore.confirm({
       title: '确认保存课程修改？',
-      message: `将更新 ${editingItem.value.name} 的课程资料、老师关联或容量信息，请确认字段无误。`,
+      message: `将更新 ${editingItem.value.name} 的课程资料、老师关联或容量信息，请确认字段无误`,
       confirmText: '保存课程',
     })
 
@@ -225,22 +475,22 @@ async function submitForm() {
 
     if (editingItem.value) {
       await coursesStore.updateItem(editingItem.value.id, payload)
-      uiStore.push('课程信息已更新。', 'success')
+      uiStore.push('课程信息已更新', 'success')
     } else {
       await coursesStore.saveItem(payload)
-      uiStore.push('课程已创建。', 'success')
+      uiStore.push('课程已创建', 'success')
     }
 
     modalOpen.value = false
   } catch (submitError) {
-    uiStore.push(submitError instanceof Error ? submitError.message : '课程保存失败。', 'error')
+    uiStore.push(submitError instanceof Error ? submitError.message : '课程保存失败', 'error')
   }
 }
 
 async function handleDelete(item: CourseItem) {
   const ok = await uiStore.confirm({
     title: '确认删除课程？',
-    message: `将删除课程 ${item.name}，相关选课与排课展示可能受到影响。`,
+    message: `将删除课程 ${item.name}，相关选课与排课展示可能受到影响`,
     confirmText: '删除课程',
     tone: 'danger',
   })
@@ -253,7 +503,7 @@ async function handleDelete(item: CourseItem) {
     const result = await coursesStore.deleteItem(item.id)
     uiStore.push(result.message, 'success')
   } catch (actionError) {
-    uiStore.push(actionError instanceof Error ? actionError.message : '课程删除失败。', 'error')
+    uiStore.push(actionError instanceof Error ? actionError.message : '课程删除失败', 'error')
   }
 }
 
@@ -262,236 +512,6 @@ onMounted(() => {
   loadList()
 })
 </script>
-
-<template>
-  <div class="admin-grid">
-    <section class="section-title">
-      <h1>课程管理</h1>
-      <p>管理课程基础资料、授课老师、标签与容量信息，详情页会读取真实课程排课字段并完整展示。</p>
-    </section>
-
-    <section class="metric-grid">
-      <MetricCard
-        v-for="card in metricCards"
-        :key="card.title"
-        :title="card.title"
-        :value="card.value"
-        :hint="card.hint"
-        :tone="card.tone"
-        :icon-src="card.icon"
-      />
-    </section>
-
-    <section class="surface-card">
-      <div class="admin-toolbar">
-        <input
-          v-model="filters.keyword"
-          class="admin-input toolbar-search"
-          type="text"
-          placeholder="搜索课程名、学院、标签"
-          @input="debouncedLoad"
-        />
-        <select v-model="filters.type" class="admin-select" @change="loadList(1)">
-          <option value="">全部类型</option>
-          <option value="1">必修</option>
-          <option value="2">选修</option>
-        </select>
-        <button
-          class="admin-button admin-button--secondary"
-          type="button"
-          @click="
-            () => {
-              filters.keyword = ''
-              filters.type = ''
-              loadList(1)
-            }
-          "
-        >
-          重置
-        </button>
-        <button class="admin-button admin-button--primary" type="button" @click="openCreateModal">
-          创建课程
-        </button>
-      </div>
-    </section>
-
-    <section class="surface-card">
-      <DataState
-        :loading="isLoading"
-        :error="error"
-        :empty="list.length === 0"
-        loading-text="课程列表加载中..."
-        error-text="课程列表加载失败。"
-        empty-text="暂无课程数据。"
-        @retry="loadList(page)"
-      >
-        <div class="admin-table-wrapper">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>课程信息</th>
-                <th>类型 / 学分</th>
-                <th>授课老师</th>
-                <th>学院</th>
-                <th>容量进度</th>
-                <th>创建时间</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in list" :key="item.id">
-                <td>
-                  <strong>{{ item.name }}</strong>
-                  <div class="subtle course-tags">{{ item.tags || '暂无标签' }}</div>
-                </td>
-                <td>
-                  <div>{{ courseTypeLabelMap[item.type] ?? '未知' }}</div>
-                  <div class="subtle">{{ item.credit }} 学分</div>
-                </td>
-                <td>{{ item.teacherName || '未分配' }}</td>
-                <td>{{ item.college }}</td>
-                <td>
-                  <div class="progress-meta">
-                    <span
-                      >{{ formatCompactNumber(item.currentCount ?? 0) }} /
-                      {{ formatCompactNumber(item.maxStudent ?? 0) }}</span
-                    >
-                    <strong>{{
-                      formatPercent(
-                        item.maxStudent ? ((item.currentCount ?? 0) / item.maxStudent) * 100 : 0,
-                      )
-                    }}</strong>
-                  </div>
-                  <div class="progress-line">
-                    <div
-                      :style="{
-                        width: `${item.maxStudent ? ((item.currentCount ?? 0) / item.maxStudent) * 100 : 0}%`,
-                      }"
-                    ></div>
-                  </div>
-                </td>
-                <td>{{ formatDateTime(item.createTime) }}</td>
-                <td>
-                  <div class="row-actions">
-                    <button
-                      class="admin-button admin-button--secondary"
-                      type="button"
-                      @click="openDetailModal(item)"
-                    >
-                      详情
-                    </button>
-                    <button
-                      class="admin-button admin-button--secondary"
-                      type="button"
-                      @click="openEditModal(item)"
-                    >
-                      编辑
-                    </button>
-                    <button
-                      class="admin-button admin-button--danger"
-                      type="button"
-                      @click="handleDelete(item)"
-                    >
-                      删除
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <TablePagination
-          :page="page"
-          :page-size="size"
-          :total="total"
-          :total-label="`共 ${formatCompactNumber(total)} 条记录`"
-          @change="loadList"
-        />
-      </DataState>
-    </section>
-
-    <BaseModal
-      v-model="modalOpen"
-      :title="editingItem ? '编辑课程' : '创建课程'"
-      subtitle="课程创建与更新统一走课程管理接口，老师关联优先使用老师用户 ID。"
-      width="min(980px, calc(100vw - 32px))"
-    >
-      <form class="form-grid" @submit.prevent="submitForm">
-        <div class="field">
-          <label>课程名称</label>
-          <input v-model="form.name" class="admin-input" type="text" required />
-        </div>
-        <div class="field">
-          <label>课程类型</label>
-          <select v-model.number="form.type" class="admin-select">
-            <option :value="1">必修</option>
-            <option :value="2">选修</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>学分</label>
-          <input
-            v-model.number="form.credit"
-            class="admin-input"
-            type="number"
-            min="0"
-            step="0.5"
-            required
-          />
-        </div>
-        <div class="field">
-          <label>所属学院</label>
-          <input v-model="form.college" class="admin-input" type="text" required />
-        </div>
-        <div class="field">
-          <label>授课老师</label>
-          <select v-model.number="form.teacherUserId" class="admin-select">
-            <option :value="null">暂不关联</option>
-            <option v-for="teacher in teacherOptions" :key="teacher.value" :value="teacher.value">
-              {{ teacher.label }}
-            </option>
-          </select>
-        </div>
-        <div class="field">
-          <label>最大选课人数</label>
-          <input v-model.number="form.maxStudent" class="admin-input" type="number" min="1" />
-        </div>
-        <div class="field field--full">
-          <label>标签</label>
-          <input
-            v-model="form.tags"
-            class="admin-input"
-            type="text"
-            placeholder="多个标签请用逗号分隔"
-          />
-        </div>
-        <div class="field field--full">
-          <label>课程说明</label>
-          <textarea v-model="form.description" class="admin-textarea"></textarea>
-        </div>
-      </form>
-
-      <template #footer="{ close }">
-        <button class="admin-button admin-button--secondary" type="button" @click="close()">
-          取消
-        </button>
-        <button class="admin-button admin-button--primary" type="button" @click="submitForm">
-          {{ editingItem ? '保存课程' : '创建课程' }}
-        </button>
-      </template>
-    </BaseModal>
-
-    <BaseModal
-      v-model="detailOpen"
-      title="课程详情"
-      subtitle="详情直接对接课程详情接口，支持排课信息完整展示。"
-    >
-      <DetailGrid :items="detailItems" />
-    </BaseModal>
-  </div>
-</template>
-
 <style scoped lang="scss">
 .toolbar-search {
   flex: 1 1 320px;
