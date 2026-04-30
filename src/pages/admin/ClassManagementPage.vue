@@ -319,6 +319,7 @@ const form = reactive<ClassPayload>({
   semester: '',
   college: '',
   avatar: '',
+  avatarFile: null,
   teacherUserId: null,
   status: 1,
   useLimit: null,
@@ -421,6 +422,7 @@ function resetForm() {
     semester: '',
     college: '',
     avatar: '',
+    avatarFile: null,
     teacherUserId: null,
     status: 1,
     useLimit: null,
@@ -474,6 +476,7 @@ function openEditModal(item: ClassItem) {
     semester: item.semester,
     college: item.college,
     avatar: item.avatar ?? '',
+    avatarFile: null,
     teacherUserId: item.teacherUserId ?? null,
     status: item.status,
     useLimit: null,
@@ -502,11 +505,13 @@ function handleAvatarSelect(event: Event) {
   if (!file) {
     avatarFileName.value = ''
     avatarPreview.value = editingItem.value?.avatar ?? ''
+    form.avatarFile = null
     return
   }
 
   avatarFileName.value = file.name
   avatarPreview.value = URL.createObjectURL(file)
+  form.avatarFile = file
 }
 
 async function persistForm() {
@@ -528,6 +533,7 @@ async function persistForm() {
       ...form,
       teacherUserId: form.teacherUserId ? Number(form.teacherUserId) : null,
       avatar: form.avatar || undefined,
+      avatarFile: form.avatarFile ?? null,
       useLimit: form.useLimit ? Number(form.useLimit) : undefined,
       expireTime: form.expireTime || undefined,
     }

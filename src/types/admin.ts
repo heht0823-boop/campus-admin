@@ -143,6 +143,7 @@ export interface ClassPayload {
   semester: string
   college: string
   avatar?: string
+  avatarFile?: File | null
   teacherId?: number | null
   teacherUserId?: number | null
   useLimit?: number | null

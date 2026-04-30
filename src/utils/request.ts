@@ -18,6 +18,10 @@ export interface AppRequestConfig extends AxiosRequestConfig {
   requiresAuth?: boolean
 }
 
+function isFormDataPayload(data: unknown): data is FormData {
+  return typeof FormData !== 'undefined' && data instanceof FormData
+}
+
 function redirectToLogin(reason?: 'forbidden') {
   clearToken()
   clearStoredUser()
@@ -28,12 +32,17 @@ function redirectToLogin(reason?: 'forbidden') {
   }
 }
 
-function buildConfig(config?: AppRequestConfig): AxiosRequestConfig {
+function buildConfig(config?: AppRequestConfig, data?: unknown): AxiosRequestConfig {
   const nextConfig: AxiosRequestConfig = { ...(config ?? {}) }
   const token = getToken()
   const requiresAuth = config?.requiresAuth !== false
 
   delete (nextConfig as AppRequestConfig).requiresAuth
+
+  if (isFormDataPayload(data)) {
+    nextConfig.headers = { ...(nextConfig.headers ?? {}) }
+    delete (nextConfig.headers as Record<string, unknown>)['Content-Type']
+  }
 
   if (requiresAuth && token) {
     nextConfig.headers = {
@@ -81,9 +90,6 @@ function handleRequestError(error: unknown): never {
 const instance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000',
   timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 })
 
 interface HttpClient {
@@ -105,7 +111,7 @@ const http: HttpClient = {
   },
   async post<T, D = unknown>(url: string, data?: D, config?: AppRequestConfig) {
     try {
-      const response = await instance.post<ApiEnvelope<T>>(url, data, buildConfig(config))
+      const response = await instance.post<ApiEnvelope<T>>(url, data, buildConfig(config, data))
       return unwrapResponse(response.data)
     } catch (error) {
       return handleRequestError(error)
@@ -113,7 +119,7 @@ const http: HttpClient = {
   },
   async put<T, D = unknown>(url: string, data?: D, config?: AppRequestConfig) {
     try {
-      const response = await instance.put<ApiEnvelope<T>>(url, data, buildConfig(config))
+      const response = await instance.put<ApiEnvelope<T>>(url, data, buildConfig(config, data))
       return unwrapResponse(response.data)
     } catch (error) {
       return handleRequestError(error)
@@ -121,7 +127,7 @@ const http: HttpClient = {
   },
   async patch<T, D = unknown>(url: string, data?: D, config?: AppRequestConfig) {
     try {
-      const response = await instance.patch<ApiEnvelope<T>>(url, data, buildConfig(config))
+      const response = await instance.patch<ApiEnvelope<T>>(url, data, buildConfig(config, data))
       return unwrapResponse(response.data)
     } catch (error) {
       return handleRequestError(error)
