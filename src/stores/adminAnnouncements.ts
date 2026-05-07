@@ -2,6 +2,8 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import * as announcementApi from '@/apis/adminAnnouncements'
 import type { AnnouncementItem, AnnouncementListParams, AnnouncementPayload } from '@/types/admin'
+import { normalizeActionResult, normalizeAnnouncementItem } from '@/utils/adminMappers'
+import { normalizePagination } from '@/utils/apiNormalize'
 
 export const useAdminAnnouncementsStore = defineStore('admin-announcements', () => {
   const list = ref<AnnouncementItem[]>([])
@@ -13,11 +15,13 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
   const size = ref(20)
   const lastKeyword = ref('')
 
-  function normalizeItem(item: AnnouncementItem) {
+  function normalizeItem(item: unknown) {
+    const normalizedItem = normalizeAnnouncementItem(item)
+
     return {
-      ...item,
-      statusLabel: item.status === 0 ? '已下架' : '发布中',
-      typeLabel: item.type || '系统公告',
+      ...normalizedItem,
+      statusLabel: normalizedItem.status === 0 ? '已下架' : '发布中',
+      typeLabel: normalizedItem.type || '系统公告',
     }
   }
 
@@ -34,8 +38,13 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
     error.value = null
 
     try {
-      const result = await announcementApi.getList({ page: nextPage, pageSize: nextPageSize, keyword: nextKeyword })
-      list.value = result.list.map(normalizeItem)
+      const result = normalizePagination(
+        await announcementApi.getList({ page: nextPage, pageSize: nextPageSize, keyword: nextKeyword }),
+        normalizeItem,
+        nextPage,
+        nextPageSize,
+      )
+      list.value = result.list
       total.value = result.total
       page.value = result.page
       size.value = result.pageSize
@@ -95,7 +104,7 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
     try {
       const result = await announcementApi.deleteItem(announcementId)
       await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
-      return result
+      return normalizeActionResult(result, '公告已下架')
     } catch (err) {
       error.value = err
       throw err

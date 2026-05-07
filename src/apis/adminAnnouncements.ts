@@ -6,10 +6,13 @@ import type {
   AnnouncementListResult,
   AnnouncementPayload,
 } from '@/types/admin'
+import { compactParams, normalizeListParams } from '@/utils/apiNormalize'
 
 /** 获取公告列表。 */
 export function getList(params: AnnouncementListParams) {
-  return http.get<AnnouncementListResult>('/api/admin/announcements/list', { params })
+  return http.get<AnnouncementListResult>('/api/admin/announcements/list', {
+    params: compactParams(normalizeListParams(params)),
+  })
 }
 
 /** 创建公告。 */

@@ -1,9 +1,12 @@
 import http from '@/utils/request'
 import type { ActionResult, CourseItem, CourseListParams, CourseListResult, CoursePayload } from '@/types/admin'
+import { compactParams, normalizeListParams } from '@/utils/apiNormalize'
 
 /** 获取课程列表。 */
 export function getList(params: CourseListParams) {
-  return http.get<CourseListResult>('/api/admin/courses/list', { params })
+  return http.get<CourseListResult>('/api/admin/courses/list', {
+    params: compactParams(normalizeListParams(params)),
+  })
 }
 
 /** 创建课程。 */

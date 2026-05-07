@@ -55,7 +55,7 @@ function buildConfig(config?: AppRequestConfig, data?: unknown): AxiosRequestCon
 }
 
 function unwrapResponse<T>(payload: ApiEnvelope<T> | null | undefined) {
-  if (!payload || payload.code !== 200) {
+  if (!payload || ![0, 200].includes(payload.code)) {
     throw new ApiError(payload?.msg ?? '请求失败，请稍后重试', payload?.code ?? 500, payload)
   }
 

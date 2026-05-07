@@ -48,6 +48,12 @@ const router = createRouter({
           meta: { title: '课程管理', requiresAuth: true },
         },
         {
+          path: 'operations',
+          name: 'operations',
+          component: () => import('@/pages/admin/AcademicOperationsPage.vue'),
+          meta: { title: '教务运营', requiresAuth: true },
+        },
+        {
           path: 'announcements',
           name: 'announcements',
           component: () => import('@/pages/admin/AnnouncementManagementPage.vue'),

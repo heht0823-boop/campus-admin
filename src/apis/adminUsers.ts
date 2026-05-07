@@ -8,10 +8,13 @@ import type {
   UserListResult,
   UserPayload,
 } from '@/types/admin'
+import { compactParams, normalizeListParams } from '@/utils/apiNormalize'
 
 /** 获取用户列表。 */
 export function getList(params: UserListParams) {
-  return http.get<UserListResult>('/api/admin/users/list', { params })
+  return http.get<UserListResult>('/api/admin/users/list', {
+    params: compactParams(normalizeListParams(params)),
+  })
 }
 
 /** 创建用户。 */

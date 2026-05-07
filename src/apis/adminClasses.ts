@@ -1,5 +1,6 @@
 import http from '@/utils/request'
 import type { ActionResult, ClassItem, ClassListParams, ClassListResult, ClassPayload, ResetInviteCodeResult } from '@/types/admin'
+import { compactParams, normalizeListParams } from '@/utils/apiNormalize'
 
 function appendIfPresent(formData: FormData, key: string, value: unknown) {
   if (value === undefined || value === null || value === '') {
@@ -29,6 +30,7 @@ function toClassFormData(data: Partial<ClassPayload>) {
 
   if (data.avatarFile) {
     appendIfPresent(formData, 'avatar', data.avatarFile)
+    appendIfPresent(formData, 'file', data.avatarFile)
   } else {
     appendIfPresent(formData, 'avatar', data.avatar)
   }
@@ -38,7 +40,9 @@ function toClassFormData(data: Partial<ClassPayload>) {
 
 /** 获取班级列表。 */
 export function getList(params: ClassListParams) {
-  return http.get<ClassListResult>('/api/admin/classes/list', { params })
+  return http.get<ClassListResult>('/api/admin/classes/list', {
+    params: compactParams(normalizeListParams(params)),
+  })
 }
 
 /** 创建班级。 */

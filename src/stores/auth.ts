@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import { login } from '@/apis/auth'
 import type { AuthUser, LoginPayload } from '@/types/admin'
 import { clearStoredUser, clearToken, getStoredUser, getToken, setStoredUser, setToken } from '@/utils/storage'
+import { normalizeAuthUser } from '@/utils/adminMappers'
+import { pick, toStringValue } from '@/utils/apiNormalize'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<AuthUser | null>(getStoredUser<AuthUser>())
@@ -26,15 +28,18 @@ export const useAuthStore = defineStore('auth', () => {
 
     try {
       const result = await login(payload)
-      if (result.user.role !== 3) {
+      const nextUser = normalizeAuthUser(pick(result, ['user', 'admin', 'profile'], result.user))
+      const nextToken = toStringValue(pick(result, ['token', 'accessToken', 'access_token']))
+
+      if (nextUser.role !== 3) {
         throw new Error('当前账号不是管理员，无法进入管理端。')
       }
 
-      token.value = result.token
-      user.value = result.user
-      setToken(result.token)
-      setStoredUser(result.user)
-      return result
+      token.value = nextToken
+      user.value = nextUser
+      setToken(nextToken)
+      setStoredUser(nextUser)
+      return { token: nextToken, user: nextUser }
     } catch (err) {
       error.value = err
       throw err

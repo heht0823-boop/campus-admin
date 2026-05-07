@@ -13,6 +13,9 @@ export interface PaginatedResult<T> {
   total: number
   page: number
   pageSize: number
+  size?: number
+  records?: T[]
+  rows?: T[]
 }
 
 export interface ListQuery {

@@ -9,6 +9,13 @@ import type {
   UserPayload,
 } from '@/types/admin'
 import { authStatusLabelMap, roleLabelMap } from '@/types/admin'
+import {
+  normalizeCreateUserResult,
+  normalizeActionResult,
+  normalizeResetPasswordResult,
+  normalizeUserItem,
+} from '@/utils/adminMappers'
+import { normalizePagination } from '@/utils/apiNormalize'
 
 export const useAdminUsersStore = defineStore('admin-users', () => {
   const list = ref<UserItem[]>([])
@@ -29,12 +36,14 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       })),
   )
 
-  function normalizeItem(item: UserItem) {
+  function normalizeItem(item: unknown) {
+    const normalizedItem = normalizeUserItem(item)
+
     return {
-      ...item,
-      roleLabel: roleLabelMap[item.role] ?? '未知角色',
-      authStatusLabel: authStatusLabelMap[item.authStatus ?? 0] ?? '未认证',
-      statusLabel: item.status === 1 ? '激活' : '停用',
+      ...normalizedItem,
+      roleLabel: roleLabelMap[normalizedItem.role] ?? '未知角色',
+      authStatusLabel: authStatusLabelMap[normalizedItem.authStatus ?? 0] ?? '未认证',
+      statusLabel: normalizedItem.status === 1 ? '激活' : '停用',
     }
   }
 
@@ -62,14 +71,19 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     error.value = null
 
     try {
-      const result = await userApi.getList({
-        page: nextPage,
-        pageSize: nextPageSize,
-        keyword: nextKeyword,
-        role: nextRole,
-      })
+      const result = normalizePagination(
+        await userApi.getList({
+          page: nextPage,
+          pageSize: nextPageSize,
+          keyword: nextKeyword,
+          role: nextRole,
+        }),
+        normalizeItem,
+        nextPage,
+        nextPageSize,
+      )
 
-      list.value = result.list.map(normalizeItem)
+      list.value = result.list
       total.value = result.total
       page.value = result.page
       size.value = result.pageSize
@@ -86,8 +100,13 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
   async function fetchTeachers(keyword = '') {
     try {
-      const result = await userApi.getList({ page: 1, pageSize: 200, keyword, role: 2 })
-      return result.list.map(normalizeItem)
+      const result = normalizePagination(
+        await userApi.getList({ page: 1, pageSize: 200, keyword, role: 2 }),
+        normalizeItem,
+        1,
+        200,
+      )
+      return result.list
     } catch (err) {
       error.value = err
       throw err
@@ -101,7 +120,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         { page: 1, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value },
         { force: true },
       )
-      return result as CreateUserResult
+      return normalizeCreateUserResult(result) as CreateUserResult
     } catch (err) {
       error.value = err
       throw err
@@ -134,7 +153,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
         { page: 1, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value },
         { force: true },
       )
-      return result
+      return normalizeActionResult(result, '删除用户成功')
     } catch (err) {
       error.value = err
       throw err
@@ -143,7 +162,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
   async function resetPassword(userId: number) {
     try {
-      return (await userApi.resetPassword(userId)) as ResetPasswordResult
+      return normalizeResetPasswordResult(await userApi.resetPassword(userId)) as ResetPasswordResult
     } catch (err) {
       error.value = err
       throw err

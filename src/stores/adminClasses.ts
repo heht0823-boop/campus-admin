@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import * as classApi from '@/apis/adminClasses'
 import type { ClassItem, ClassListParams, ClassPayload } from '@/types/admin'
 import { classStatusLabelMap, inviteStatusLabelMap } from '@/types/admin'
+import { normalizeActionResult, normalizeClassItem, normalizeResetInviteCodeResult } from '@/utils/adminMappers'
+import { normalizePagination } from '@/utils/apiNormalize'
 
 export const useAdminClassesStore = defineStore('admin-classes', () => {
   const list = ref<ClassItem[]>([])
@@ -16,11 +18,13 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
 
   const colleges = computed(() => [...new Set(list.value.map((item) => item.college).filter(Boolean))])
 
-  function normalizeItem(item: ClassItem) {
+  function normalizeItem(item: unknown) {
+    const normalizedItem = normalizeClassItem(item)
+
     return {
-      ...item,
-      statusLabel: classStatusLabelMap[item.status] ?? '未知',
-      inviteStatusLabel: inviteStatusLabelMap[item.inviteStatus ?? 0] ?? '未生成',
+      ...normalizedItem,
+      statusLabel: classStatusLabelMap[normalizedItem.status] ?? '未知',
+      inviteStatusLabel: inviteStatusLabelMap[normalizedItem.inviteStatus ?? 0] ?? '未生成',
     }
   }
 
@@ -37,8 +41,13 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
     error.value = null
 
     try {
-      const result = await classApi.getList({ page: nextPage, pageSize: nextPageSize, keyword: nextKeyword })
-      list.value = result.list.map(normalizeItem)
+      const result = normalizePagination(
+        await classApi.getList({ page: nextPage, pageSize: nextPageSize, keyword: nextKeyword }),
+        normalizeItem,
+        nextPage,
+        nextPageSize,
+      )
+      list.value = result.list
       total.value = result.total
       page.value = result.page
       size.value = result.pageSize
@@ -99,7 +108,7 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
       const result = await classApi.resetInviteCode(classId)
       await fetchDetail(classId, { force: true })
       await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
-      return result
+      return normalizeResetInviteCodeResult(result)
     } catch (err) {
       error.value = err
       throw err
@@ -110,7 +119,7 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
     try {
       const result = await classApi.deleteItem(classId)
       await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
-      return result
+      return normalizeActionResult(result, '班级已解散')
     } catch (err) {
       error.value = err
       throw err

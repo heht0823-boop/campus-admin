@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import * as courseApi from '@/apis/adminCourses'
 import type { CourseItem, CourseListParams, CoursePayload } from '@/types/admin'
 import { courseTypeLabelMap } from '@/types/admin'
+import { normalizeActionResult, normalizeCourseItem } from '@/utils/adminMappers'
+import { normalizePagination } from '@/utils/apiNormalize'
 
 export const useAdminCoursesStore = defineStore('admin-courses', () => {
   const list = ref<CourseItem[]>([])
@@ -17,15 +19,17 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
 
   const colleges = computed(() => [...new Set(list.value.map((item) => item.college).filter(Boolean))])
 
-  function normalizeItem(item: CourseItem) {
+  function normalizeItem(item: unknown) {
+    const normalizedItem = normalizeCourseItem(item)
+
     return {
-      ...item,
-      typeLabel: courseTypeLabelMap[item.type] ?? '未知',
+      ...normalizedItem,
+      typeLabel: courseTypeLabelMap[normalizedItem.type] ?? '未知',
       occupancyRate:
-        item.maxStudent && item.currentCount != null && item.maxStudent > 0
-          ? Math.min(100, (item.currentCount / item.maxStudent) * 100)
+        normalizedItem.maxStudent && normalizedItem.currentCount != null && normalizedItem.maxStudent > 0
+          ? Math.min(100, (normalizedItem.currentCount / normalizedItem.maxStudent) * 100)
           : 0,
-      tagList: item.tags?.split(',').map((tag) => tag.trim()).filter(Boolean) ?? [],
+      tagList: normalizedItem.tags?.split(',').map((tag) => tag.trim()).filter(Boolean) ?? [],
     }
   }
 
@@ -43,13 +47,18 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
     error.value = null
 
     try {
-      const result = await courseApi.getList({
-        page: nextPage,
-        pageSize: nextPageSize,
-        keyword: nextKeyword,
-        type: nextType,
-      })
-      list.value = result.list.map(normalizeItem)
+      const result = normalizePagination(
+        await courseApi.getList({
+          page: nextPage,
+          pageSize: nextPageSize,
+          keyword: nextKeyword,
+          type: nextType,
+        }),
+        normalizeItem,
+        nextPage,
+        nextPageSize,
+      )
+      list.value = result.list
       total.value = result.total
       page.value = result.page
       size.value = result.pageSize
@@ -110,7 +119,7 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
     try {
       const result = await courseApi.deleteItem(courseId)
       await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
-      return result
+      return normalizeActionResult(result, '删除课程成功')
     } catch (err) {
       error.value = err
       throw err

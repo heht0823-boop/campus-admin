@@ -60,6 +60,7 @@ import dashboardIcon from '@/assets/icons/控制台.png'
 import usersIcon from '@/assets/icons/用户.png'
 import classesIcon from '@/assets/icons/班级.png'
 import coursesIcon from '@/assets/icons/课程.png'
+import operationsIcon from '@/assets/icons/成绩.png'
 import announcementsIcon from '@/assets/icons/公告.png'
 import reportsIcon from '@/assets/icons/统计.png'
 import exitIcon from '@/assets/icons/退出.png'
@@ -75,6 +76,7 @@ const navItems = [
   { label: '用户管理', to: '/admin/users', icon: usersIcon },
   { label: '班级管理', to: '/admin/classes', icon: classesIcon },
   { label: '课程管理', to: '/admin/courses', icon: coursesIcon },
+  { label: '教务运营', to: '/admin/operations', icon: operationsIcon },
   { label: '公告管理', to: '/admin/announcements', icon: announcementsIcon },
   { label: '统计报表', to: '/admin/reports', icon: reportsIcon },
 ]

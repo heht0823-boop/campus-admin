@@ -11,6 +11,13 @@ import usersIcon from '@/assets/icons/用户名.png'
 import classesIcon from '@/assets/icons/班级管理.png'
 import coursesIcon from '@/assets/icons/课程管理.png'
 import gradeIcon from '@/assets/icons/成绩.png'
+import {
+  normalizeCardStatistics,
+  normalizeClassStatistics,
+  normalizeCourseStatistics,
+  normalizeScoreStatistics,
+  normalizeUserStatistics,
+} from '@/utils/adminMappers'
 
 export const useAdminStatisticsStore = defineStore('admin-statistics', () => {
   const user = ref<Awaited<ReturnType<typeof getUserStatistics>> | null>(null)
@@ -81,17 +88,17 @@ export const useAdminStatisticsStore = defineStore('admin-statistics', () => {
         getCardStatistics(),
       ])
 
-      user.value = userResult
-      classStats.value = classResult
-      course.value = courseResult
-      score.value = scoreResult
-      card.value = cardResult
+      user.value = normalizeUserStatistics(userResult)
+      classStats.value = normalizeClassStatistics(classResult)
+      course.value = normalizeCourseStatistics(courseResult)
+      score.value = normalizeScoreStatistics(scoreResult)
+      card.value = normalizeCardStatistics(cardResult)
       return {
-        user: userResult,
-        classStats: classResult,
-        course: courseResult,
-        score: scoreResult,
-        card: cardResult,
+        user: user.value,
+        classStats: classStats.value,
+        course: course.value,
+        score: score.value,
+        card: card.value,
       }
     } catch (err) {
       error.value = err
