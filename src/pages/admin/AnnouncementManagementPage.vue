@@ -224,6 +224,7 @@ interface DetailItem {
   label: string
   value: string | number
   full?: boolean
+  html?: boolean
 }
 
 const form = reactive<AnnouncementPayload>({
@@ -290,7 +291,7 @@ const detailItems = computed<DetailItem[]>(() => {
     { label: '状态', value: detail.value.status === 0 ? '已下架' : '已发布' },
     { label: '发布时间', value: formatDateTime(detail.value.createTime), full: true },
     { label: '公告标题', value: detail.value.title, full: true },
-    { label: '公告内容', value: detail.value.content, full: true },
+    { label: '公告内容', value: detail.value.content, full: true, html: true },
   ]
 })
 

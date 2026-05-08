@@ -19,13 +19,23 @@
 
     <section class="surface-card">
       <div class="admin-toolbar">
-        <input
-          v-model="filters.keyword"
-          class="admin-input toolbar-search"
-          type="text"
-          placeholder="搜索课程名、学院、标签"
-          @input="debouncedLoad"
-        />
+        <div class="search-group">
+          <input
+            v-model="filters.keyword"
+            class="admin-input toolbar-search"
+            type="text"
+            placeholder="搜索课程名、学院、标签"
+            @blur="loadList(1)"
+            @keyup.enter="loadList(1)"
+          />
+          <button
+            class="admin-button admin-button--secondary search-btn"
+            type="button"
+            @click="loadList(1)"
+          >
+            搜索
+          </button>
+        </div>
         <select v-model="filters.type" class="admin-select" @change="loadList(1)">
           <option value="">全部类型</option>
           <option value="1">必修</option>
@@ -249,7 +259,6 @@ import { useAdminCoursesStore } from '@/stores/adminCourses'
 import { useAdminUsersStore } from '@/stores/adminUsers'
 import { useUiStore } from '@/stores/ui'
 import { courseTypeLabelMap, type CourseItem, type CoursePayload } from '@/types/admin'
-import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime, formatPercent } from '@/utils/format'
 import { minNumber, positiveNumber, required } from '@/utils/validators'
 import courseIcon from '@/assets/icons/课程统计.png'
@@ -364,7 +373,7 @@ const detailItems = computed<DetailItem[]>(() => {
       value: `${formatCompactNumber(detail.value.currentCount ?? 0)} / ${formatCompactNumber(detail.value.maxStudent ?? 0)}`,
     },
     { label: '标签', value: detail.value.tags || '--' },
-    { label: '课程说明', value: detail.value.description || '暂无说明', full: true },
+    { label: '课程说明', value: detail.value.description || '暂无说明', full: true, html: true },
     {
       label: '排课信息',
       value: detail.value.timetables?.length
@@ -421,11 +430,6 @@ async function loadList(nextPage = 1) {
     uiStore.push(loadError instanceof Error ? loadError.message : '课程列表加载失败', 'error')
   }
 }
-
-const debouncedLoad = debounce(() => {
-  loadList(1)
-}, 320)
-
 function openCreateModal() {
   editingItem.value = null
   resetForm()

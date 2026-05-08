@@ -8,6 +8,7 @@ import type {
   CardItem,
   CardPayload,
   CourseSelectionItem,
+  CreateMessageResult,
   EvaluationListParams,
   EvaluationResultSummary,
   EvaluationTargetsResult,
@@ -185,12 +186,23 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function importTimetables(records: TimetablePayload[]) {
-    const result = normalizeActionResult(await operationsApi.importTimetables(records), '课表导入成功')
+    const result = normalizeActionResult(
+      await operationsApi.importTimetables(records),
+      '课表导入成功',
+    )
     await fetchTimetables({ page: 1, pageSize: size.value })
     return result
   }
 
-  async function fetchSelections(params: Partial<{ page: number; pageSize: number; courseId?: number; studentId?: number; status?: number }> = {}) {
+  async function fetchSelections(
+    params: Partial<{
+      page: number
+      pageSize: number
+      courseId?: number
+      studentId?: number
+      status?: number
+    }> = {},
+  ) {
     activeTab.value = 'selections'
     return runLoading(async () => {
       const nextPage = params.page ?? page.value
@@ -208,12 +220,21 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function cancelSelection(id: number) {
-    const result = normalizeActionResult(await operationsApi.cancelCourseSelection(id), '撤销选课成功')
+    const result = normalizeActionResult(
+      await operationsApi.cancelCourseSelection(id),
+      '撤销选课成功',
+    )
     await fetchSelections({ page: 1, pageSize: size.value })
     return result
   }
 
-  async function saveSelection(payload: { courseId: number; userId?: number; userIds?: number[]; classIds?: number[]; semester?: string }) {
+  async function saveSelection(payload: {
+    courseId: number
+    userId?: number
+    userIds?: number[]
+    classIds?: number[]
+    semester?: string
+  }) {
     const result =
       payload.userId && !payload.userIds?.length && !payload.classIds?.length
         ? normalizeCourseSelectionItem(
@@ -259,7 +280,9 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function saveExam(payload: ExamPayload, id?: number) {
-    const result = id ? await operationsApi.updateExam(id, payload) : await operationsApi.createExam(payload)
+    const result = id
+      ? await operationsApi.updateExam(id, payload)
+      : await operationsApi.createExam(payload)
     await fetchExams({ page: page.value, pageSize: size.value })
     return normalizeExamItem(result)
   }
@@ -288,7 +311,9 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function saveScore(payload: ScorePayload, id?: number) {
-    const result = id ? await operationsApi.updateScore(id, payload) : await operationsApi.createScore(payload)
+    const result = id
+      ? await operationsApi.updateScore(id, payload)
+      : await operationsApi.createScore(payload)
     await fetchScores({ page: page.value, pageSize: size.value })
     return normalizeScoreItem(result)
   }
@@ -333,7 +358,10 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function updateEvaluationStatus(id: number, status: number) {
-    const result = normalizeActionResult(await operationsApi.updateEvaluationTaskStatus(id, status), '评教状态已更新')
+    const result = normalizeActionResult(
+      await operationsApi.updateEvaluationTaskStatus(id, status),
+      '评教状态已更新',
+    )
     await fetchEvaluations({ page: page.value, pageSize: size.value })
     return result
   }
@@ -345,12 +373,27 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     return evaluationSummary.value
   }
 
-  async function fetchEvaluationTargets(payload: { courseId: number; semester: string; classId?: number; keyword?: string }) {
-    evaluationTargets.value = normalizeEvaluationTargets(await operationsApi.getEvaluationTargets(payload))
+  async function fetchEvaluationTargets(payload: {
+    courseId: number
+    semester: string
+    classId?: number
+    keyword?: string
+  }) {
+    evaluationTargets.value = normalizeEvaluationTargets(
+      await operationsApi.getEvaluationTargets(payload),
+    )
     return evaluationTargets.value
   }
 
-  async function fetchFeedbacks(params: Partial<{ page: number; pageSize: number; status?: number; keyword?: string; handleDepartment?: string }> = {}) {
+  async function fetchFeedbacks(
+    params: Partial<{
+      page: number
+      pageSize: number
+      status?: number
+      keyword?: string
+      handleDepartment?: string
+    }> = {},
+  ) {
     activeTab.value = 'feedbacks'
     return runLoading(async () => {
       const nextPage = params.page ?? page.value
@@ -368,20 +411,32 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     })
   }
 
-  async function assignFeedback(id: number, payload: { handleDepartment?: string; handleUserId?: number }) {
-    const result = normalizeActionResult(await operationsApi.assignFeedback(id, payload), '反馈已分派')
+  async function assignFeedback(
+    id: number,
+    payload: { handleDepartment?: string; handleUserId?: number },
+  ) {
+    const result = normalizeActionResult(
+      await operationsApi.assignFeedback(id, payload),
+      '反馈已分派',
+    )
     await fetchFeedbacks({ page: page.value, pageSize: size.value })
     return result
   }
 
   async function replyFeedback(id: number, payload: { handleContent: string; status?: number }) {
-    const result = normalizeActionResult(await operationsApi.replyFeedback(id, payload), '反馈已回复')
+    const result = normalizeActionResult(
+      await operationsApi.replyFeedback(id, payload),
+      '反馈已回复',
+    )
     await fetchFeedbacks({ page: page.value, pageSize: size.value })
     return result
   }
 
   async function updateFeedbackStatus(id: number, status: number) {
-    const result = normalizeActionResult(await operationsApi.updateFeedbackStatus(id, status), '反馈状态已更新')
+    const result = normalizeActionResult(
+      await operationsApi.updateFeedbackStatus(id, status),
+      '反馈状态已更新',
+    )
     await fetchFeedbacks({ page: page.value, pageSize: size.value })
     return result
   }
@@ -392,7 +447,9 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     return result
   }
 
-  async function fetchCards(params: Partial<{ page: number; pageSize: number; status?: number; keyword?: string }> = {}) {
+  async function fetchCards(
+    params: Partial<{ page: number; pageSize: number; status?: number; keyword?: string }> = {},
+  ) {
     activeTab.value = 'cards'
     return runLoading(async () => {
       const nextPage = params.page ?? page.value
@@ -417,24 +474,46 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function updateCardStatus(id: number, status: number) {
-    const result = normalizeActionResult(await operationsApi.updateCardStatus(id, status), '校园卡状态已更新')
+    const result = normalizeActionResult(
+      await operationsApi.updateCardStatus(id, status),
+      '校园卡状态已更新',
+    )
     await fetchCards({ page: page.value, pageSize: size.value })
     return result
   }
 
-  async function adjustCard(id: number, payload: { amount: number; type?: number; location?: string; orderNo?: string }) {
-    const result = normalizeActionResult(await operationsApi.adjustCard(id, payload), '余额调整成功')
+  async function adjustCard(
+    id: number,
+    payload: { amount: number; type?: number; location?: string; orderNo?: string },
+  ) {
+    const result = normalizeActionResult(
+      await operationsApi.adjustCard(id, payload),
+      '余额调整成功',
+    )
     await fetchCards({ page: page.value, pageSize: size.value })
     return result
   }
 
   async function fetchCardRecords(id: number) {
-    const result = normalizePagination(await operationsApi.getCardRecords(id, { page: 1, pageSize: 20 }), normalizeCardRecordItem, 1, 20)
+    const result = normalizePagination(
+      await operationsApi.getCardRecords(id, { page: 1, pageSize: 20 }),
+      normalizeCardRecordItem,
+      1,
+      20,
+    )
     cardRecords.value = result.list
     return cardRecords.value
   }
 
-  async function fetchMessages(params: Partial<{ page: number; pageSize: number; type?: number; isRead?: number; keyword?: string }> = {}) {
+  async function fetchMessages(
+    params: Partial<{
+      page: number
+      pageSize: number
+      type?: number
+      isRead?: number
+      keyword?: string
+    }> = {},
+  ) {
     activeTab.value = 'messages'
     return runLoading(async () => {
       const nextPage = params.page ?? page.value
@@ -451,16 +530,23 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     })
   }
 
-  async function sendMessage(payload: MessagePayload, broadcast = false) {
+  async function sendMessage(
+    payload: MessagePayload,
+    broadcast = false,
+  ): Promise<ReturnType<typeof normalizeActionResult> | CreateMessageResult> {
     const result = broadcast
       ? normalizeActionResult(await operationsApi.broadcastMessage(payload), '广播消息已发送')
-      : normalizeMessageItem(await operationsApi.createMessage(payload))
+      : await operationsApi.createMessage(payload)
     await fetchMessages({ page: 1, pageSize: size.value })
     return result
   }
 
-  async function previewMessageTargets(payload: Pick<MessagePayload, 'role' | 'classId' | 'userIds'>) {
-    messagePreview.value = normalizeMessagePreviewResult(await operationsApi.previewMessageTargets(payload))
+  async function previewMessageTargets(
+    payload: Pick<MessagePayload, 'role' | 'classId' | 'userIds'>,
+  ) {
+    messagePreview.value = normalizeMessagePreviewResult(
+      await operationsApi.previewMessageTargets(payload),
+    )
     return messagePreview.value
   }
 
@@ -470,7 +556,9 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     return result
   }
 
-  async function fetchBusinesses(params: Partial<{ page: number; pageSize: number; moduleType?: string; status?: number }> = {}) {
+  async function fetchBusinesses(
+    params: Partial<{ page: number; pageSize: number; moduleType?: string; status?: number }> = {},
+  ) {
     activeTab.value = 'businesses'
     return runLoading(async () => {
       const nextPage = params.page ?? page.value
@@ -488,18 +576,30 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function updateBusinessStatus(moduleType: string, id: number, status: number) {
-    const result = normalizeBusinessItem(await operationsApi.updateBusinessStatus(moduleType, id, status))
+    const result = normalizeBusinessItem(
+      await operationsApi.updateBusinessStatus(moduleType, id, status),
+    )
     await fetchBusinesses({ page: page.value, pageSize: size.value })
     return result
   }
 
   async function deleteBusiness(moduleType: string, id: number) {
-    const result = normalizeActionResult(await operationsApi.deleteBusiness(moduleType, id), '内容已下架')
+    const result = normalizeActionResult(
+      await operationsApi.deleteBusiness(moduleType, id),
+      '内容已下架',
+    )
     await fetchBusinesses({ page: 1, pageSize: size.value })
     return result
   }
 
-  async function fetchBusinessOrders(params: Partial<{ page: number; pageSize: number; status?: number; businessType?: string }> = {}) {
+  async function fetchBusinessOrders(
+    params: Partial<{
+      page: number
+      pageSize: number
+      status?: number
+      businessType?: string
+    }> = {},
+  ) {
     activeTab.value = 'orders'
     return runLoading(async () => {
       const nextPage = params.page ?? page.value
@@ -516,13 +616,20 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     })
   }
 
-  async function updateBusinessOrderStatus(id: number, payload: { status?: number; payStatus?: number }) {
-    const result = normalizeBusinessOrderItem(await operationsApi.updateBusinessOrderStatus(id, payload))
+  async function updateBusinessOrderStatus(
+    id: number,
+    payload: { status?: number; payStatus?: number },
+  ) {
+    const result = normalizeBusinessOrderItem(
+      await operationsApi.updateBusinessOrderStatus(id, payload),
+    )
     await fetchBusinessOrders({ page: page.value, pageSize: size.value })
     return result
   }
 
-  async function fetchBusinessComments(params: Partial<{ page: number; pageSize: number; targetType?: string; status?: number }> = {}) {
+  async function fetchBusinessComments(
+    params: Partial<{ page: number; pageSize: number; targetType?: string; status?: number }> = {},
+  ) {
     activeTab.value = 'comments'
     return runLoading(async () => {
       const nextPage = params.page ?? page.value
@@ -540,21 +647,25 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function deleteBusinessComment(id: number) {
-    const result = normalizeActionResult(await operationsApi.deleteBusinessComment(id), '评论已删除')
+    const result = normalizeActionResult(
+      await operationsApi.deleteBusinessComment(id),
+      '评论已删除',
+    )
     await fetchBusinessComments({ page: 1, pageSize: size.value })
     return result
   }
 
   async function fetchOptions() {
-    const [courses, classes, users, students, teachers, semesters, scoreStudents] = await Promise.all([
-      operationsApi.getCourseOptions({ pageSize: 50 }),
-      operationsApi.getClassOptions({ pageSize: 50 }),
-      operationsApi.getUserOptions({ pageSize: 50 }),
-      operationsApi.getUserOptions({ role: 1, pageSize: 50 }),
-      operationsApi.getUserOptions({ role: 2, pageSize: 50 }),
-      operationsApi.getSemesterOptions(),
-      operationsApi.getScoreStudentOptions({ pageSize: 50 }),
-    ])
+    const [courses, classes, users, students, teachers, semesters, scoreStudents] =
+      await Promise.all([
+        operationsApi.getCourseOptions({ pageSize: 50 }),
+        operationsApi.getClassOptions({ pageSize: 50 }),
+        operationsApi.getUserOptions({ pageSize: 50 }),
+        operationsApi.getUserOptions({ role: 1, pageSize: 50 }),
+        operationsApi.getUserOptions({ role: 2, pageSize: 50 }),
+        operationsApi.getSemesterOptions(),
+        operationsApi.getScoreStudentOptions({ pageSize: 50 }),
+      ])
 
     options.value = {
       courses: normalizePagination(courses, normalizeOptionItem, 1, 50).list,

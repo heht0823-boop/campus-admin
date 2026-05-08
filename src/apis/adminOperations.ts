@@ -18,6 +18,7 @@ import type {
   CourseSelectionListParams,
   CourseSelectionListResult,
   CourseSelectionItem,
+  CreateMessageResult,
   EvaluationListParams,
   EvaluationResultSummary,
   EvaluationTargetsResult,
@@ -31,7 +32,6 @@ import type {
   FeedbackListParams,
   FeedbackListResult,
   FeedbackStatistics,
-  MessageItem,
   MessageListParams,
   MessageListResult,
   MessagePayload,
@@ -59,7 +59,10 @@ export function createTimetable(data: TimetablePayload) {
 }
 
 export function updateTimetable(timetableId: number, data: Partial<TimetablePayload>) {
-  return http.put<TimetableItem, Partial<TimetablePayload>>(`/api/admin/timetables/${timetableId}`, data)
+  return http.put<TimetableItem, Partial<TimetablePayload>>(
+    `/api/admin/timetables/${timetableId}`,
+    data,
+  )
 }
 
 export function deleteTimetable(timetableId: number) {
@@ -67,27 +70,63 @@ export function deleteTimetable(timetableId: number) {
 }
 
 export function importTimetables(records: TimetablePayload[]) {
-  return http.post<ActionResult, { records: TimetablePayload[] }>('/api/admin/timetables/import', { records })
+  return http.post<ActionResult, { records: TimetablePayload[] }>('/api/admin/timetables/import', {
+    records,
+  })
 }
 
-export function getCourseOptions(params: { keyword?: string; type?: number; classId?: number; semester?: string; pageSize?: number } = {}) {
-  return http.get<{ list: OptionItem[] }>('/api/admin/options/courses', { params: compactParams(params) })
+export function getCourseOptions(
+  params: {
+    keyword?: string
+    type?: number
+    classId?: number
+    semester?: string
+    pageSize?: number
+  } = {},
+) {
+  return http.get<{ list: OptionItem[] }>('/api/admin/options/courses', {
+    params: compactParams(params),
+  })
 }
 
-export function getClassOptions(params: { keyword?: string; semester?: string; teacherUserId?: number; pageSize?: number } = {}) {
-  return http.get<{ list: OptionItem[] }>('/api/admin/options/classes', { params: compactParams(params) })
+export function getClassOptions(
+  params: { keyword?: string; semester?: string; teacherUserId?: number; pageSize?: number } = {},
+) {
+  return http.get<{ list: OptionItem[] }>('/api/admin/options/classes', {
+    params: compactParams(params),
+  })
 }
 
-export function getUserOptions(params: { keyword?: string; role?: number; classId?: number; courseId?: number; pageSize?: number } = {}) {
-  return http.get<{ list: OptionItem[] }>('/api/admin/options/users', { params: compactParams(params) })
+export function getUserOptions(
+  params: {
+    keyword?: string
+    role?: number
+    classId?: number
+    courseId?: number
+    pageSize?: number
+  } = {},
+) {
+  return http.get<{ list: OptionItem[] }>('/api/admin/options/users', {
+    params: compactParams(params),
+  })
 }
 
 export function getSemesterOptions() {
   return http.get<{ list: OptionItem[] }>('/api/admin/options/semesters')
 }
 
-export function getScoreStudentOptions(params: { keyword?: string; courseId?: number; classId?: number; semester?: string; pageSize?: number } = {}) {
-  return http.get<{ list: OptionItem[] }>('/api/admin/options/score-students', { params: compactParams(params) })
+export function getScoreStudentOptions(
+  params: {
+    keyword?: string
+    courseId?: number
+    classId?: number
+    semester?: string
+    pageSize?: number
+  } = {},
+) {
+  return http.get<{ list: OptionItem[] }>('/api/admin/options/score-students', {
+    params: compactParams(params),
+  })
 }
 
 export function getCourseSelections(params: CourseSelectionListParams) {
@@ -96,18 +135,27 @@ export function getCourseSelections(params: CourseSelectionListParams) {
   })
 }
 
-export function createCourseSelection(data: { courseId: number; userId: number; semester?: string }) {
+export function createCourseSelection(data: {
+  courseId: number
+  userId: number
+  semester?: string
+}) {
   return http.post<CourseSelectionItem, { courseId: number; userId: number; semester?: string }>(
     '/api/admin/course-selections/create',
     data,
   )
 }
 
-export function batchCourseSelection(data: { courseId: number; classIds?: number[]; userIds?: number[]; semester?: string }) {
-  return http.post<ActionResult, { courseId: number; classIds?: number[]; userIds?: number[]; semester?: string }>(
-    '/api/admin/course-selections/batch',
-    data,
-  )
+export function batchCourseSelection(data: {
+  courseId: number
+  classIds?: number[]
+  userIds?: number[]
+  semester?: string
+}) {
+  return http.post<
+    ActionResult,
+    { courseId: number; classIds?: number[]; userIds?: number[]; semester?: string }
+  >('/api/admin/course-selections/batch', data)
 }
 
 export function cancelCourseSelection(selectionId: number) {
@@ -166,7 +214,9 @@ export function deleteScore(scoreId: number) {
 }
 
 export function importScores(records: ScorePayload[]) {
-  return http.post<ActionResult, { records: ScorePayload[] }>('/api/admin/scores/import', { records })
+  return http.post<ActionResult, { records: ScorePayload[] }>('/api/admin/scores/import', {
+    records,
+  })
 }
 
 export function publishScores() {
@@ -186,17 +236,22 @@ export function getEvaluationTasks(params: EvaluationListParams) {
   })
 }
 
-export function getEvaluationTargets(params: { courseId: number; semester: string; classId?: number; keyword?: string }) {
+export function getEvaluationTargets(params: {
+  courseId: number
+  semester: string
+  classId?: number
+  keyword?: string
+}) {
   return http.get<EvaluationTargetsResult>('/api/admin/evaluations/targets', {
     params: compactParams(params),
   })
 }
 
 export function createEvaluationTask(data: EvaluationTaskPayload) {
-  return http.post<ActionResult & { createdCount?: number; totalTargetCount?: number }, EvaluationTaskPayload>(
-    '/api/admin/evaluations/tasks/create',
-    data,
-  )
+  return http.post<
+    ActionResult & { createdCount?: number; totalTargetCount?: number },
+    EvaluationTaskPayload
+  >('/api/admin/evaluations/tasks/create', data)
 }
 
 export function updateEvaluationTask(taskId: number, data: Partial<EvaluationTaskPayload>) {
@@ -207,7 +262,10 @@ export function updateEvaluationTask(taskId: number, data: Partial<EvaluationTas
 }
 
 export function updateEvaluationTaskStatus(taskId: number, status: number) {
-  return http.put<ActionResult, { status: number }>(`/api/admin/evaluations/tasks/${taskId}/status`, { status })
+  return http.put<ActionResult, { status: number }>(
+    `/api/admin/evaluations/tasks/${taskId}/status`,
+    { status },
+  )
 }
 
 export function getEvaluationResults(params: EvaluationListParams) {
@@ -235,14 +293,20 @@ export function getFeedbacks(params: FeedbackListParams) {
   })
 }
 
-export function assignFeedback(feedbackId: number, data: { handleDepartment?: string; handleUserId?: number }) {
+export function assignFeedback(
+  feedbackId: number,
+  data: { handleDepartment?: string; handleUserId?: number },
+) {
   return http.put<ActionResult, { handleDepartment?: string; handleUserId?: number }>(
     `/api/admin/feedbacks/${feedbackId}/assign`,
     data,
   )
 }
 
-export function replyFeedback(feedbackId: number, data: { handleContent: string; status?: number }) {
+export function replyFeedback(
+  feedbackId: number,
+  data: { handleContent: string; status?: number },
+) {
   return http.put<ActionResult, { handleContent: string; status?: number }>(
     `/api/admin/feedbacks/${feedbackId}/reply`,
     data,
@@ -250,7 +314,9 @@ export function replyFeedback(feedbackId: number, data: { handleContent: string;
 }
 
 export function updateFeedbackStatus(feedbackId: number, status: number) {
-  return http.put<ActionResult, { status: number }>(`/api/admin/feedbacks/${feedbackId}/status`, { status })
+  return http.put<ActionResult, { status: number }>(`/api/admin/feedbacks/${feedbackId}/status`, {
+    status,
+  })
 }
 
 export function deleteFeedback(feedbackId: number) {
@@ -275,24 +341,46 @@ export function updateCardStatus(cardId: number, status: number) {
   return http.put<ActionResult, { status: number }>(`/api/admin/cards/${cardId}/status`, { status })
 }
 
-export function getCardRecords(cardId: number, params: { page: number; pageSize: number; type?: number }) {
+export function getCardRecords(
+  cardId: number,
+  params: { page: number; pageSize: number; type?: number },
+) {
   return http.get<CardRecordListResult>(`/api/admin/cards/${cardId}/records`, {
     params: compactParams(normalizeListParams(params)),
   })
 }
 
-export function adjustCard(cardId: number, data: { amount: number; type?: number; location?: string; orderNo?: string }) {
-  return http.post<ActionResult, { amount: number; type?: number; location?: string; orderNo?: string }>(
-    `/api/admin/cards/${cardId}/adjust`,
-    data,
-  )
+export function adjustCard(
+  cardId: number,
+  data: { amount: number; type?: number; location?: string; orderNo?: string },
+) {
+  return http.post<
+    ActionResult,
+    { amount: number; type?: number; location?: string; orderNo?: string }
+  >(`/api/admin/cards/${cardId}/adjust`, data)
 }
 
-export function importCardRecords(records: Array<{ cardId: number; amount: number; type: number; location?: string; orderNo?: string }>) {
-  return http.post<ActionResult, { records: Array<{ cardId: number; amount: number; type: number; location?: string; orderNo?: string }> }>(
-    '/api/admin/cards/records/import',
-    { records },
-  )
+export function importCardRecords(
+  records: Array<{
+    cardId: number
+    amount: number
+    type: number
+    location?: string
+    orderNo?: string
+  }>,
+) {
+  return http.post<
+    ActionResult,
+    {
+      records: Array<{
+        cardId: number
+        amount: number
+        type: number
+        location?: string
+        orderNo?: string
+      }>
+    }
+  >('/api/admin/cards/records/import', { records })
 }
 
 export function getCardStatistics() {
@@ -306,7 +394,7 @@ export function getMessages(params: MessageListParams) {
 }
 
 export function createMessage(data: MessagePayload) {
-  return http.post<MessageItem, MessagePayload>('/api/admin/messages/create', data)
+  return http.post<CreateMessageResult, MessagePayload>('/api/admin/messages/create', data)
 }
 
 export function broadcastMessage(data: MessagePayload) {
@@ -335,7 +423,10 @@ export function getBusinesses(params: BusinessListParams) {
 }
 
 export function updateBusinessStatus(moduleType: string, id: number, status: number) {
-  return http.put<BusinessItem, { status: number }>(`/api/admin/businesses/${moduleType}/${id}/status`, { status })
+  return http.put<BusinessItem, { status: number }>(
+    `/api/admin/businesses/${moduleType}/${id}/status`,
+    { status },
+  )
 }
 
 export function deleteBusiness(moduleType: string, id: number) {
@@ -348,7 +439,10 @@ export function getBusinessOrders(params: BusinessOrderListParams) {
   })
 }
 
-export function updateBusinessOrderStatus(orderId: number, data: { status?: number; payStatus?: number }) {
+export function updateBusinessOrderStatus(
+  orderId: number,
+  data: { status?: number; payStatus?: number },
+) {
   return http.put<BusinessOrderItem, { status?: number; payStatus?: number }>(
     `/api/admin/businesses/orders/${orderId}/status`,
     data,

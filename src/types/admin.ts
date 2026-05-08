@@ -583,6 +583,7 @@ export type MessageListResult = PaginatedResult<MessageItem>
 
 export interface MessagePayload {
   userId?: number
+  userIdentifier?: string
   role?: number
   classId?: number
   userIds?: number[]
@@ -590,6 +591,11 @@ export interface MessagePayload {
   title: string
   content: string
   relatedId?: number | null
+}
+
+export interface CreateMessageResult extends MessageItem {
+  receiverName?: string
+  receiverStudentId?: string
 }
 
 export interface MessagePreviewTarget {

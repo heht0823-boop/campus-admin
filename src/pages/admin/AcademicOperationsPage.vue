@@ -59,14 +59,17 @@
           placeholder="学生用户 ID"
           @change="loadActive(1)"
         />
-        <input
+        <select
           v-if="activeConfig.semesterFilter"
           v-model="filters.semester"
-          class="admin-input compact-input"
-          type="text"
-          placeholder="学期"
+          class="admin-select compact-input"
           @change="loadActive(1)"
-        />
+        >
+          <option value="">全部学期</option>
+          <option v-for="option in semesterOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
+        </select>
         <select
           v-if="activeConfig.statusOptions"
           v-model="filters.status"
@@ -74,18 +77,39 @@
           @change="loadActive(1)"
         >
           <option value="">全部状态</option>
-          <option v-for="option in activeConfig.statusOptions" :key="option.value" :value="option.value">
+          <option
+            v-for="option in activeConfig.statusOptions"
+            :key="option.value"
+            :value="option.value"
+          >
             {{ option.label }}
           </option>
         </select>
-        <button class="admin-button admin-button--secondary" type="button" @click="resetFilters">重置</button>
-        <button v-if="activeConfig.createLabel" class="admin-button admin-button--primary" type="button" @click="openCreateModal">
+        <button class="admin-button admin-button--secondary" type="button" @click="resetFilters">
+          重置
+        </button>
+        <button
+          v-if="activeConfig.createLabel"
+          class="admin-button admin-button--primary"
+          type="button"
+          @click="openCreateModal"
+        >
           {{ activeConfig.createLabel }}
         </button>
-        <button v-if="activeTab === 'scores'" class="admin-button admin-button--secondary" type="button" @click="handlePublishScores">
+        <button
+          v-if="activeTab === 'scores'"
+          class="admin-button admin-button--secondary"
+          type="button"
+          @click="handlePublishScores"
+        >
           发布成绩
         </button>
-        <button v-if="activeTab === 'scores'" class="admin-button admin-button--secondary" type="button" @click="handleRecalculateScores">
+        <button
+          v-if="activeTab === 'scores'"
+          class="admin-button admin-button--secondary"
+          type="button"
+          @click="handleRecalculateScores"
+        >
           重算成绩
         </button>
       </div>
@@ -121,14 +145,25 @@
                     <strong v-if="column.strong">{{ formatCell(row, column.key) }}</strong>
                     <span v-else>{{ formatCell(row, column.key) }}</span>
                   </template>
-                  <div v-if="column.subKey" class="subtle">{{ formatCell(row, column.subKey) }}</div>
+                  <div v-if="column.subKey" class="subtle">
+                    {{ formatCell(row, column.subKey) }}
+                  </div>
                 </td>
                 <td>
                   <div class="row-actions">
-                    <button class="admin-button admin-button--secondary" type="button" @click="openDetailModal(row)">
+                    <button
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openDetailModal(row)"
+                    >
                       查看
                     </button>
-                    <button v-if="activeConfig.editable" class="admin-button admin-button--secondary" type="button" @click="openEditModal(row)">
+                    <button
+                      v-if="activeConfig.editable"
+                      class="admin-button admin-button--secondary"
+                      type="button"
+                      @click="openEditModal(row)"
+                    >
                       编辑
                     </button>
                     <button
@@ -188,58 +223,158 @@
     >
       <form class="form-grid" @submit.prevent="submitModal">
         <template v-if="formType === 'timetables'">
-          <SelectField v-model.number="timetableForm.courseId" label="课程" :options="courseOptions" required />
-          <SelectField v-model="timetableForm.semester" label="学期" :options="semesterOptions" value-mode="value" required />
-          <MultiSelectField v-model="timetableClassIds" label="班级" :options="classOptions" />
-          <FieldInput v-model.number="timetableForm.weekStart" label="开始周" type="number" required />
-          <FieldInput v-model.number="timetableForm.weekEnd" label="结束周" type="number" required />
+          <SelectField
+            v-model.number="timetableForm.courseId"
+            label="课程"
+            :options="courseOptions"
+            required
+          />
+          <SelectField
+            v-model="timetableForm.semester"
+            label="学期"
+            :options="semesterOptions"
+            value-mode="value"
+            required
+          />
+          <MultiSelectTable v-model="timetableClassIds" label="班级" :options="classOptions" />
+          <FieldInput
+            v-model.number="timetableForm.weekStart"
+            label="开始周"
+            type="number"
+            required
+          />
+          <FieldInput
+            v-model.number="timetableForm.weekEnd"
+            label="结束周"
+            type="number"
+            required
+          />
           <FieldInput v-model.number="timetableForm.weekday" label="星期" type="number" required />
           <FieldInput v-model="timetableForm.section" label="节次" required />
           <FieldInput v-model="timetableForm.location" label="上课地点" full />
         </template>
 
         <template v-else-if="formType === 'selections'">
-          <SelectField v-model.number="selectionForm.courseId" label="课程" :options="courseOptions" required />
-          <SelectField v-model="selectionForm.semester" label="学期" :options="semesterOptions" value-mode="value" />
-          <MultiSelectField v-model="selectionClassIds" label="按班级批量绑定" :options="classOptions" />
-          <MultiSelectField v-model="selectionUserIds" label="按学生绑定" :options="studentOptions" />
+          <SelectField
+            v-model.number="selectionForm.courseId"
+            label="课程"
+            :options="courseOptions"
+            required
+          />
+          <SelectField
+            v-model="selectionForm.semester"
+            label="学期"
+            :options="semesterOptions"
+            value-mode="value"
+          />
+          <MultiSelectTable
+            v-model="selectionClassIds"
+            label="按班级批量绑定"
+            :options="classOptions"
+          />
+          <MultiSelectTable
+            v-model="selectionUserIds"
+            label="按学生绑定"
+            :options="studentOptions"
+          />
         </template>
 
         <template v-else-if="formType === 'exams'">
-          <SelectField v-model.number="examForm.courseId" label="课程" :options="courseOptions" required />
+          <SelectField
+            v-model.number="examForm.courseId"
+            label="课程"
+            :options="courseOptions"
+            required
+          />
           <FieldInput v-model="examForm.examDate" label="考试日期" type="date" required />
-          <FieldInput v-model="examForm.examTime" label="考试时间" placeholder="09:00-11:00" required />
+          <FieldInput
+            v-model="examForm.examTime"
+            label="考试时间"
+            placeholder="09:00-11:00"
+            required
+          />
           <FieldInput v-model="examForm.location" label="考试地点" required />
-          <MultiSelectField v-model="examClassIds" label="考试班级" :options="classOptions" />
+          <MultiSelectTable v-model="examClassIds" label="考试班级" :options="classOptions" />
         </template>
 
         <template v-else-if="formType === 'scores'">
-          <SelectField v-model.number="scoreForm.userId" label="学生" :options="scoreStudentOptions" value-mode="user" required />
-          <SelectField v-model.number="scoreForm.courseId" label="课程" :options="courseOptions" required />
-          <SelectField v-model="scoreForm.semester" label="学期" :options="semesterOptions" value-mode="value" required />
+          <SelectField
+            v-model.number="scoreForm.userId"
+            label="学生"
+            :options="scoreStudentOptions"
+            value-mode="user"
+            required
+          />
+          <SelectField
+            v-model.number="scoreForm.courseId"
+            label="课程"
+            :options="courseOptions"
+            required
+          />
+          <SelectField
+            v-model="scoreForm.semester"
+            label="学期"
+            :options="semesterOptions"
+            value-mode="value"
+            required
+          />
           <FieldInput v-model.number="scoreForm.score" label="总评成绩" type="number" />
           <FieldInput v-model.number="scoreForm.gpa" label="GPA" type="number" step="0.1" />
           <FieldInput v-model.number="scoreForm.credit" label="学分" type="number" step="0.5" />
           <FieldInput v-model.number="scoreForm.usualScore" label="平时成绩" type="number" />
           <FieldInput v-model.number="scoreForm.midScore" label="期中成绩" type="number" />
           <FieldInput v-model.number="scoreForm.finalScore" label="期末成绩" type="number" />
-          <FieldInput v-model.number="scoreForm.usualWeight" label="平时权重" type="number" step="0.1" />
-          <FieldInput v-model.number="scoreForm.midWeight" label="期中权重" type="number" step="0.1" />
-          <FieldInput v-model.number="scoreForm.finalWeight" label="期末权重" type="number" step="0.1" />
+          <FieldInput
+            v-model.number="scoreForm.usualWeight"
+            label="平时权重"
+            type="number"
+            step="0.1"
+          />
+          <FieldInput
+            v-model.number="scoreForm.midWeight"
+            label="期中权重"
+            type="number"
+            step="0.1"
+          />
+          <FieldInput
+            v-model.number="scoreForm.finalWeight"
+            label="期末权重"
+            type="number"
+            step="0.1"
+          />
           <FieldInput v-model.number="scoreForm.classRank" label="班级排名" type="number" />
           <FieldInput v-model="scoreForm.teacherComment" label="教师评语" full />
         </template>
 
         <template v-else-if="formType === 'evaluations'">
-          <SelectField v-model.number="evaluationForm.courseId" label="课程" :options="courseOptions" required />
-          <SelectField v-model="evaluationForm.semester" label="学期" :options="semesterOptions" value-mode="value" required />
-          <MultiSelectField v-model="evaluationClassIds" label="指定班级" :options="classOptions" />
-          <MultiSelectField v-model="evaluationStudentIds" label="指定学生" :options="studentOptions" />
+          <SelectField
+            v-model.number="evaluationForm.courseId"
+            label="课程"
+            :options="courseOptions"
+            required
+          />
+          <SelectField
+            v-model="evaluationForm.semester"
+            label="学期"
+            :options="semesterOptions"
+            value-mode="value"
+            required
+          />
+          <MultiSelectTable v-model="evaluationClassIds" label="指定班级" :options="classOptions" />
+          <MultiSelectTable
+            v-model="evaluationStudentIds"
+            label="指定学生"
+            :options="studentOptions"
+          />
         </template>
 
         <template v-else-if="formType === 'feedbacks'">
           <FieldInput v-model="feedbackForm.handleDepartment" label="处理部门" />
-          <FieldInput v-model.number="feedbackForm.handleUserId" label="处理人用户 ID" type="number" />
+          <FieldInput
+            v-model.number="feedbackForm.handleUserId"
+            label="处理人用户 ID"
+            type="number"
+          />
           <FieldInput v-model="feedbackForm.handleContent" label="回复内容" full />
           <div class="field">
             <label>处理状态</label>
@@ -254,7 +389,12 @@
         <template v-else-if="formType === 'cards'">
           <FieldInput v-model.number="cardForm.userId" label="用户 ID" type="number" required />
           <FieldInput v-model="cardForm.cardNo" label="卡号" placeholder="留空则后端自动生成" />
-          <FieldInput v-model.number="cardForm.balance" label="初始余额" type="number" step="0.01" />
+          <FieldInput
+            v-model.number="cardForm.balance"
+            label="初始余额"
+            type="number"
+            step="0.01"
+          />
           <div class="field">
             <label>状态</label>
             <select v-model.number="cardForm.status" class="admin-select">
@@ -272,10 +412,38 @@
               <option value="broadcast">广播消息</option>
             </select>
           </div>
-          <FieldInput v-if="messageBroadcast === 'single'" v-model.number="messageForm.userId" label="接收人用户 ID" type="number" required />
-          <FieldInput v-else v-model="messageUserIds" label="指定用户 ID" placeholder="可选，多个 ID 用逗号分隔" />
-          <FieldInput v-if="messageBroadcast === 'broadcast'" v-model.number="messageForm.role" label="角色" type="number" placeholder="1学生 2老师 3管理员" />
-          <SelectField v-if="messageBroadcast === 'broadcast'" v-model.number="messageForm.classId" label="班级" :options="classOptions" />
+          <div v-if="messageBroadcast === 'single'" class="field">
+            <label>接收人</label>
+            <select v-model="messageForm.userIdentifier" class="admin-select">
+              <option value="">请选择用户或输入标识符</option>
+              <option v-for="user in studentOptions" :key="user.id" :value="user.label">
+                {{ user.label }} ({{ user.studentId || '无学号' }})
+              </option>
+              <option v-for="user in teacherOptions" :key="user.id" :value="user.label">
+                {{ user.label }} ({{ user.studentId || '无工号' }})
+              </option>
+            </select>
+            <p class="field-hint">支持输入：用户名、手机号、身份证号或学号/工号</p>
+          </div>
+          <FieldInput
+            v-else
+            v-model="messageUserIds"
+            label="指定用户 ID"
+            placeholder="可选，多个 ID 用逗号分隔"
+          />
+          <FieldInput
+            v-if="messageBroadcast === 'broadcast'"
+            v-model.number="messageForm.role"
+            label="角色"
+            type="number"
+            placeholder="1学生 2老师 3管理员"
+          />
+          <SelectField
+            v-if="messageBroadcast === 'broadcast'"
+            v-model.number="messageForm.classId"
+            label="班级"
+            :options="classOptions"
+          />
           <div class="field">
             <label>消息类型</label>
             <select v-model.number="messageForm.type" class="admin-select">
@@ -285,10 +453,17 @@
             </select>
           </div>
           <FieldInput v-model="messageForm.title" label="标题" required />
-          <FieldInput v-model="messageForm.content" label="内容" full required />
+          <div class="field field--full">
+            <label>内容</label>
+            <RichTextEditor v-model="messageForm.content" />
+          </div>
           <FieldInput v-model.number="messageForm.relatedId" label="关联业务 ID" type="number" />
           <div v-if="messageBroadcast === 'broadcast'" class="field field--full preview-row">
-            <button class="admin-button admin-button--secondary" type="button" @click="handlePreviewMessageTargets">
+            <button
+              class="admin-button admin-button--secondary"
+              type="button"
+              @click="handlePreviewMessageTargets"
+            >
               预览接收人
             </button>
             <span v-if="messagePreview">预计 {{ messagePreview.total }} 人</span>
@@ -317,11 +492,21 @@
               <option :value="4">取消</option>
             </select>
           </div>
-          <FieldInput v-model="feedbackForm.handleContent" label="支付状态" placeholder="按后端 payStatus 枚举填写" />
+          <FieldInput
+            v-model="feedbackForm.handleContent"
+            label="支付状态"
+            placeholder="按后端 payStatus 枚举填写"
+          />
         </template>
 
         <template v-else-if="formType === 'card-adjust'">
-          <FieldInput v-model.number="cardAdjustForm.amount" label="调整金额" type="number" step="0.01" required />
+          <FieldInput
+            v-model.number="cardAdjustForm.amount"
+            label="调整金额"
+            type="number"
+            step="0.01"
+            required
+          />
           <div class="field">
             <label>调整类型</label>
             <select v-model.number="cardAdjustForm.type" class="admin-select">
@@ -335,12 +520,20 @@
       </form>
 
       <template #footer="{ close }">
-        <button class="admin-button admin-button--secondary" type="button" @click="close()">取消</button>
-        <button class="admin-button admin-button--primary" type="button" @click="submitModal">提交</button>
+        <button class="admin-button admin-button--secondary" type="button" @click="close()">
+          取消
+        </button>
+        <button class="admin-button admin-button--primary" type="button" @click="submitModal">
+          提交
+        </button>
       </template>
     </BaseModal>
 
-    <BaseModal v-model="detailOpen" :title="`${activeConfig.label}详情`" subtitle="按当前接口响应字段展示">
+    <BaseModal
+      v-model="detailOpen"
+      :title="`${activeConfig.label}详情`"
+      subtitle="按当前接口响应字段展示"
+    >
       <DetailGrid :items="detailItems" />
     </BaseModal>
   </div>
@@ -353,6 +546,8 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import DataState from '@/components/common/DataState.vue'
 import DetailGrid from '@/components/common/DetailGrid.vue'
 import MetricCard from '@/components/common/MetricCard.vue'
+import MultiSelectTable from '@/components/common/MultiSelectTable.vue'
+import RichTextEditor from '@/components/common/RichTextEditor.vue'
 import StatusChip from '@/components/common/StatusChip.vue'
 import TablePagination from '@/components/common/TablePagination.vue'
 import { useAdminOperationsStore, type OperationsTab } from '@/stores/adminOperations'
@@ -428,14 +623,17 @@ const FieldInput = defineComponent({
           step: props.step,
           placeholder: props.placeholder,
           required: props.required,
-          onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value),
+          onInput: (event: Event) =>
+            emit('update:modelValue', (event.target as HTMLInputElement).value),
         }),
       ])
   },
 })
 
 function optionId(option: OptionItem) {
-  return Number(option.id ?? option.courseId ?? option.classId ?? option.userId ?? option.value ?? 0)
+  return Number(
+    option.id ?? option.courseId ?? option.classId ?? option.userId ?? option.value ?? 0,
+  )
 }
 
 function optionUserId(option: OptionItem) {
@@ -475,7 +673,8 @@ const SelectField = defineComponent({
             class: 'admin-select',
             value: props.modelValue ?? '',
             required: props.required,
-            onChange: (event: Event) => emit('update:modelValue', (event.target as HTMLSelectElement).value),
+            onChange: (event: Event) =>
+              emit('update:modelValue', (event.target as HTMLSelectElement).value),
           },
           [
             h('option', { value: '' }, `请选择${props.label}`),
@@ -487,47 +686,6 @@ const SelectField = defineComponent({
       ])
   },
 })
-
-const MultiSelectField = defineComponent({
-  props: {
-    modelValue: { type: Array as () => string[], default: () => [] },
-    label: { type: String, required: true },
-    options: { type: Array as () => OptionItem[], default: () => [] },
-    valueMode: { type: String as () => 'id' | 'user', default: 'id' },
-  },
-  emits: ['update:modelValue'],
-  setup(props, { emit }) {
-    return () =>
-      h('div', { class: 'field field--full' }, [
-        h('label', props.label),
-        h(
-          'select',
-          {
-            class: 'admin-select multi-select',
-            multiple: true,
-            value: props.modelValue,
-            onChange: (event: Event) => {
-              const values = Array.from((event.target as HTMLSelectElement).selectedOptions).map(
-                (option) => option.value,
-              )
-              emit('update:modelValue', values)
-            },
-          },
-          props.options.map((option) =>
-            h(
-              'option',
-              {
-                key: optionKey(option),
-                value: String(props.valueMode === 'user' ? optionUserId(option) : optionId(option)),
-              },
-              option.label,
-            ),
-          ),
-        ),
-      ])
-  },
-})
-
 const store = useAdminOperationsStore()
 const uiStore = useUiStore()
 const {
@@ -634,11 +792,14 @@ const cardAdjustForm = reactive({
 const courseOptions = computed(() => options.value.courses)
 const classOptions = computed(() => options.value.classes)
 const studentOptions = computed(() => options.value.students)
-const scoreStudentOptions = computed(() => options.value.scoreStudents.length ? options.value.scoreStudents : options.value.students)
+const teacherOptions = computed(() => options.value.teachers)
+const scoreStudentOptions = computed(() =>
+  options.value.scoreStudents.length ? options.value.scoreStudents : options.value.students,
+)
 const semesterOptions = computed(() => options.value.semesters)
 
 const messageForm = reactive<MessagePayload>({
-  userId: undefined,
+  userIdentifier: '',
   type: 1,
   title: '',
   content: '',
@@ -952,13 +1113,17 @@ function statusLabel(kind: StatusKind, value: unknown) {
   return String(value ?? '--')
 }
 
-function statusTone(kind: StatusKind, value: unknown): 'default' | 'success' | 'warning' | 'danger' | 'info' {
+function statusTone(
+  kind: StatusKind,
+  value: unknown,
+): 'default' | 'success' | 'warning' | 'danger' | 'info' {
   if (kind === 'feedback') {
     return Number(value) === 2 ? 'success' : Number(value) === 3 ? 'danger' : 'warning'
   }
 
   if (kind === 'card') return Number(value) === 1 ? 'success' : 'danger'
-  if (kind === 'selection' || kind === 'evaluation') return Number(value) === 1 ? 'success' : 'warning'
+  if (kind === 'selection' || kind === 'evaluation')
+    return Number(value) === 1 ? 'success' : 'warning'
   if (kind === 'exam') return value === 'ended' ? 'default' : 'info'
   return 'info'
 }
@@ -978,12 +1143,32 @@ async function loadActive(nextPage = 1) {
     const payload = { page: nextPage, pageSize: size.value, ...filterPayload() }
 
     if (activeTab.value === 'timetables') await store.fetchTimetables(payload)
-    if (activeTab.value === 'selections') await store.fetchSelections({ ...payload, status: payload.status === undefined ? undefined : Number(payload.status) })
-    if (activeTab.value === 'exams') await store.fetchExams({ ...payload, status: payload.status === undefined ? undefined : String(payload.status) })
+    if (activeTab.value === 'selections')
+      await store.fetchSelections({
+        ...payload,
+        status: payload.status === undefined ? undefined : Number(payload.status),
+      })
+    if (activeTab.value === 'exams')
+      await store.fetchExams({
+        ...payload,
+        status: payload.status === undefined ? undefined : String(payload.status),
+      })
     if (activeTab.value === 'scores') await store.fetchScores(payload)
-    if (activeTab.value === 'evaluations') await store.fetchEvaluations({ ...payload, status: payload.status === undefined ? undefined : Number(payload.status) })
-    if (activeTab.value === 'feedbacks') await store.fetchFeedbacks({ ...payload, status: payload.status === undefined ? undefined : Number(payload.status) })
-    if (activeTab.value === 'cards') await store.fetchCards({ ...payload, status: payload.status === undefined ? undefined : Number(payload.status) })
+    if (activeTab.value === 'evaluations')
+      await store.fetchEvaluations({
+        ...payload,
+        status: payload.status === undefined ? undefined : Number(payload.status),
+      })
+    if (activeTab.value === 'feedbacks')
+      await store.fetchFeedbacks({
+        ...payload,
+        status: payload.status === undefined ? undefined : Number(payload.status),
+      })
+    if (activeTab.value === 'cards')
+      await store.fetchCards({
+        ...payload,
+        status: payload.status === undefined ? undefined : Number(payload.status),
+      })
     if (activeTab.value === 'messages') {
       await store.fetchMessages({
         page: payload.page,
@@ -1014,7 +1199,10 @@ async function loadActive(nextPage = 1) {
       })
     }
   } catch (loadError) {
-    uiStore.push(loadError instanceof Error ? loadError.message : `${activeConfig.value.label}加载失败`, 'error')
+    uiStore.push(
+      loadError instanceof Error ? loadError.message : `${activeConfig.value.label}加载失败`,
+      'error',
+    )
   }
 }
 
@@ -1188,12 +1376,23 @@ async function submitModal() {
     if (formType.value === 'messages') {
       const payload: MessagePayload = {
         ...messageForm,
-        userIds: messageBroadcast.value === 'broadcast' ? parseIds(messageUserIds.value) : undefined,
+        userIds:
+          messageBroadcast.value === 'broadcast' ? parseIds(messageUserIds.value) : undefined,
       }
-      await store.sendMessage(payload, messageBroadcast.value === 'broadcast')
+      const result = await store.sendMessage(payload, messageBroadcast.value === 'broadcast')
+      if (messageBroadcast.value === 'single' && 'receiverName' in result) {
+        uiStore.push(
+          `消息已发送给 ${result.receiverName} (${result.receiverStudentId || '无学号'})`,
+          'success',
+        )
+      }
     }
     if (formType.value === 'businesses' && selectedRow.value) {
-      await store.updateBusinessStatus(String(selectedRow.value.moduleType), selectedRow.value.id, feedbackForm.status)
+      await store.updateBusinessStatus(
+        String(selectedRow.value.moduleType),
+        selectedRow.value.id,
+        feedbackForm.status,
+      )
     }
     if (formType.value === 'orders' && selectedRow.value) {
       await store.updateBusinessOrderStatus(selectedRow.value.id, {
@@ -1249,7 +1448,8 @@ async function handleDelete(row: Row) {
     if (activeTab.value === 'scores') result = await store.deleteScore(row.id)
     if (activeTab.value === 'feedbacks') result = await store.deleteFeedback(row.id)
     if (activeTab.value === 'messages') result = await store.deleteMessage(row.id)
-    if (activeTab.value === 'businesses') result = await store.deleteBusiness(String(row.moduleType), row.id)
+    if (activeTab.value === 'businesses')
+      result = await store.deleteBusiness(String(row.moduleType), row.id)
     if (activeTab.value === 'comments') result = await store.deleteBusinessComment(row.id)
     uiStore.push(result?.message ?? '删除成功', 'success')
   } catch (actionError) {
