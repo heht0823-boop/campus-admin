@@ -237,6 +237,8 @@
         :selected-class-ids="batchSelectedIds"
         :default-config="batchDefaultConfig"
         :mode="batchMode"
+        :course-name="batchCourseName"
+        :semester="batchSemester"
         @confirm="handleBatchConfirm"
         @cancel="cancelBatchConfig"
       />
@@ -861,6 +863,17 @@ watch(modalOpen, (open) => {
   if (!open) {
     batchConfigVisible.value = false
   }
+})
+
+const batchCourseName = computed(() => {
+  const courseId = batchMode.value === 'timetable' ? timetableForm.courseId : examForm.courseId
+  if (!courseId) return ''
+  return courseOptions.value.find((o) => Number(o.id ?? o.courseId) === courseId)?.label ?? ''
+})
+
+const batchSemester = computed(() => {
+  if (batchMode.value === 'timetable') return timetableForm.semester
+  return ''
 })
 
 function showBatchConfig(mode: 'timetable' | 'exam') {

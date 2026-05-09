@@ -42,11 +42,15 @@ const props = withDefaults(
     selectedClassIds: string[]
     defaultConfig: TimetableDefaultConfig | ExamDefaultConfig
     mode: BatchMode
+    courseName?: string
+    semester?: string
   }>(),
   {
     classOptions: () => [],
     selectedClassIds: () => [],
     mode: 'timetable',
+    courseName: '',
+    semester: '',
   },
 )
 
@@ -148,6 +152,10 @@ defineExpose({ handleConfirm })
 
 <template>
   <div class="batch-config-body">
+    <div v-if="courseName || semester" class="batch-info-bar">
+      <span v-if="courseName" class="batch-info-item"><strong>课程：</strong>{{ courseName }}</span>
+      <span v-if="semester" class="batch-info-item"><strong>学期：</strong>{{ semester }}</span>
+    </div>
     <div class="batch-toolbar">
       <button class="admin-button admin-button--secondary" type="button" @click="resetToDefault">
         重置全部为默认
@@ -255,6 +263,25 @@ defineExpose({ handleConfirm })
 .batch-config-body {
   display: grid;
   gap: 16px;
+}
+
+.batch-info-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--color-surface-container);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+}
+
+.batch-info-item {
+  color: var(--color-on-surface-variant);
+
+  strong {
+    color: var(--color-on-surface);
+    margin-right: 4px;
+  }
 }
 
 .batch-toolbar {
