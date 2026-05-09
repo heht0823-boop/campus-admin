@@ -911,6 +911,7 @@ async function executeBatchSubmit() {
         await store.saveTimetable(
           {
             ...timetableForm,
+            classId: r.classId,
             classIds: [r.classId],
             weekStart: r.weekStart,
             weekEnd: r.weekEnd,
@@ -929,7 +930,7 @@ async function executeBatchSubmit() {
           {
             ...examForm,
             courseName,
-            classId: null,
+            classId: r.classId,
             classIds: [r.classId],
             examDate: r.examDate,
             examTime: r.examTime,
@@ -957,6 +958,8 @@ async function executeBatchSubmit() {
 
 function closeBatchProgress(closeFn: () => void) {
   batchProgressOpen.value = false
+  batchConfigVisible.value = false
+  modalOpen.value = false
   closeFn()
 }
 
