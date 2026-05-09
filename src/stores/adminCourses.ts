@@ -96,8 +96,12 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
   async function saveItem(payload: CoursePayload) {
     try {
       const result = await courseApi.save(payload)
+      const item = normalizeItem(result)
+      if (!item.id) {
+        throw new Error('课程未创建成功，请确认后端数据')
+      }
       await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
-      return normalizeItem(result)
+      return item
     } catch (err) {
       error.value = err
       throw err

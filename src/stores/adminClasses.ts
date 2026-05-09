@@ -3,7 +3,11 @@ import { defineStore } from 'pinia'
 import * as classApi from '@/apis/adminClasses'
 import type { ClassItem, ClassListParams, ClassPayload } from '@/types/admin'
 import { classStatusLabelMap, inviteStatusLabelMap } from '@/types/admin'
-import { normalizeActionResult, normalizeClassItem, normalizeResetInviteCodeResult } from '@/utils/adminMappers'
+import {
+  normalizeActionResult,
+  normalizeClassItem,
+  normalizeResetInviteCodeResult,
+} from '@/utils/adminMappers'
 import { normalizePagination } from '@/utils/apiNormalize'
 
 export const useAdminClassesStore = defineStore('admin-classes', () => {
@@ -15,8 +19,11 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
   const page = ref(1)
   const size = ref(20)
   const lastKeyword = ref('')
+  const lastCollege = ref('')
 
-  const colleges = computed(() => [...new Set(list.value.map((item) => item.college).filter(Boolean))])
+  const colleges = computed(() => [
+    ...new Set(list.value.map((item) => item.college).filter(Boolean)),
+  ])
 
   function normalizeItem(item: unknown) {
     const normalizedItem = normalizeClassItem(item)
@@ -28,12 +35,23 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
     }
   }
 
-  async function fetchList(params: Partial<ClassListParams> = {}, options: { force?: boolean } = {}) {
+  async function fetchList(
+    params: Partial<ClassListParams> = {},
+    options: { force?: boolean } = {},
+  ) {
     const nextPage = params.page ?? page.value
     const nextPageSize = params.pageSize ?? size.value
     const nextKeyword = params.keyword ?? lastKeyword.value
+    const nextCollege = params.college !== undefined ? params.college : lastCollege.value
 
-    if (!options.force && list.value.length > 0 && nextPage === page.value && nextPageSize === size.value && nextKeyword === lastKeyword.value) {
+    if (
+      !options.force &&
+      list.value.length > 0 &&
+      nextPage === page.value &&
+      nextPageSize === size.value &&
+      nextKeyword === lastKeyword.value &&
+      nextCollege === lastCollege.value
+    ) {
       return list.value
     }
 
@@ -42,7 +60,12 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
 
     try {
       const result = normalizePagination(
-        await classApi.getList({ page: nextPage, pageSize: nextPageSize, keyword: nextKeyword }),
+        await classApi.getList({
+          page: nextPage,
+          pageSize: nextPageSize,
+          keyword: nextKeyword,
+          college: nextCollege || undefined,
+        }),
         normalizeItem,
         nextPage,
         nextPageSize,
@@ -52,6 +75,7 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
       page.value = result.page
       size.value = result.pageSize
       lastKeyword.value = nextKeyword ?? ''
+      lastCollege.value = nextCollege ?? ''
       return list.value
     } catch (err) {
       error.value = err
@@ -84,8 +108,15 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
   async function saveItem(payload: ClassPayload) {
     try {
       const result = await classApi.save(payload)
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
-      return normalizeItem(result)
+      const item = normalizeItem(result)
+      if (!item.id) {
+        throw new Error('服务器返回异常，班级可能未创建成功，请检查后端日志')
+      }
+      await fetchList(
+        { page: 1, pageSize: size.value, keyword: lastKeyword.value },
+        { force: true },
+      )
+      return item
     } catch (err) {
       error.value = err
       throw err
@@ -95,7 +126,10 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
   async function updateItem(classId: number, payload: Partial<ClassPayload>) {
     try {
       const result = await classApi.update(classId, payload)
-      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      await fetchList(
+        { page: page.value, pageSize: size.value, keyword: lastKeyword.value },
+        { force: true },
+      )
       return normalizeItem(result)
     } catch (err) {
       error.value = err
@@ -107,7 +141,10 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
     try {
       const result = await classApi.resetInviteCode(classId)
       await fetchDetail(classId, { force: true })
-      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      await fetchList(
+        { page: page.value, pageSize: size.value, keyword: lastKeyword.value },
+        { force: true },
+      )
       return normalizeResetInviteCodeResult(result)
     } catch (err) {
       error.value = err
@@ -118,7 +155,10 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
   async function deleteItem(classId: number) {
     try {
       const result = await classApi.deleteItem(classId)
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      await fetchList(
+        { page: 1, pageSize: size.value, keyword: lastKeyword.value },
+        { force: true },
+      )
       return normalizeActionResult(result, '班级已解散')
     } catch (err) {
       error.value = err
@@ -126,5 +166,20 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
     }
   }
 
-  return { list, detail, isLoading, error, total, page, size, colleges, fetchList, fetchDetail, saveItem, updateItem, resetInviteCode, deleteItem }
+  return {
+    list,
+    detail,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    colleges,
+    fetchList,
+    fetchDetail,
+    saveItem,
+    updateItem,
+    resetInviteCode,
+    deleteItem,
+  }
 })

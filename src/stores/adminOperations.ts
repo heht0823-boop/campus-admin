@@ -154,6 +154,13 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     size.value = result.pageSize
   }
 
+  function requireData<T>(raw: T, label: string): NonNullable<T> {
+    if (raw === null || raw === undefined) {
+      throw new Error(`${label}，服务器返回空数据，请检查后端日志`)
+    }
+    return raw as NonNullable<T>
+  }
+
   async function fetchTimetables(params: Partial<TimetableListParams> = {}) {
     activeTab.value = 'timetables'
     return runLoading(async () => {
@@ -172,11 +179,15 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function saveTimetable(payload: TimetablePayload, id?: number) {
-    const result = id
+    const raw = id
       ? await operationsApi.updateTimetable(id, payload)
       : await operationsApi.createTimetable(payload)
+    const result = normalizeTimetableItem(raw)
+    if (!result.id) {
+      throw new Error('课表未创建成功，请确认后端数据')
+    }
     await fetchTimetables({ page: page.value, pageSize: size.value })
-    return normalizeTimetableItem(result)
+    return result
   }
 
   async function deleteTimetable(id: number) {
@@ -245,12 +256,15 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
             }),
           )
         : normalizeActionResult(
-            await operationsApi.batchCourseSelection({
-              courseId: payload.courseId,
-              userIds: payload.userIds,
-              classIds: payload.classIds,
-              semester: payload.semester,
-            }),
+            requireData(
+              await operationsApi.batchCourseSelection({
+                courseId: payload.courseId,
+                userIds: payload.userIds,
+                classIds: payload.classIds,
+                semester: payload.semester,
+              }),
+              '批量选课失败',
+            ),
             '批量选课成功',
           )
     await fetchSelections({ page: 1, pageSize: size.value })
@@ -280,11 +294,15 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function saveExam(payload: ExamPayload, id?: number) {
-    const result = id
+    const raw = id
       ? await operationsApi.updateExam(id, payload)
       : await operationsApi.createExam(payload)
+    const result = normalizeExamItem(raw)
+    if (!result.id) {
+      throw new Error('考试未创建成功，请确认后端数据')
+    }
     await fetchExams({ page: page.value, pageSize: size.value })
-    return normalizeExamItem(result)
+    return result
   }
 
   async function deleteExam(id: number) {
@@ -311,11 +329,15 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function saveScore(payload: ScorePayload, id?: number) {
-    const result = id
+    const raw = id
       ? await operationsApi.updateScore(id, payload)
       : await operationsApi.createScore(payload)
+    const result = normalizeScoreItem(raw)
+    if (!result.id) {
+      throw new Error('成绩未录入成功，请确认后端数据')
+    }
     await fetchScores({ page: page.value, pageSize: size.value })
-    return normalizeScoreItem(result)
+    return result
   }
 
   async function deleteScore(id: number) {
@@ -350,18 +372,22 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function saveEvaluationTask(payload: EvaluationTaskPayload, id?: number) {
+    const raw = id
+      ? await operationsApi.updateEvaluationTask(id, payload)
+      : requireData(await operationsApi.createEvaluationTask(payload), '评教任务生成失败')
     const result = id
-      ? normalizeEvaluationTaskItem(await operationsApi.updateEvaluationTask(id, payload))
-      : normalizeActionResult(await operationsApi.createEvaluationTask(payload), '评教任务生成完成')
+      ? normalizeEvaluationTaskItem(raw)
+      : normalizeActionResult(raw, '评教任务生成完成')
     await fetchEvaluations({ page: page.value, pageSize: size.value })
     return result
   }
 
   async function updateEvaluationStatus(id: number, status: number) {
-    const result = normalizeActionResult(
+    const raw = requireData(
       await operationsApi.updateEvaluationTaskStatus(id, status),
-      '评教状态已更新',
+      '评教状态更新失败',
     )
+    const result = normalizeActionResult(raw, '评教状态已更新')
     await fetchEvaluations({ page: page.value, pageSize: size.value })
     return result
   }
@@ -415,28 +441,25 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     id: number,
     payload: { handleDepartment?: string; handleUserId?: number },
   ) {
-    const result = normalizeActionResult(
-      await operationsApi.assignFeedback(id, payload),
-      '反馈已分派',
-    )
+    const raw = requireData(await operationsApi.assignFeedback(id, payload), '反馈分派失败')
+    const result = normalizeActionResult(raw, '反馈已分派')
     await fetchFeedbacks({ page: page.value, pageSize: size.value })
     return result
   }
 
   async function replyFeedback(id: number, payload: { handleContent: string; status?: number }) {
-    const result = normalizeActionResult(
-      await operationsApi.replyFeedback(id, payload),
-      '反馈已回复',
-    )
+    const raw = requireData(await operationsApi.replyFeedback(id, payload), '反馈回复失败')
+    const result = normalizeActionResult(raw, '反馈已回复')
     await fetchFeedbacks({ page: page.value, pageSize: size.value })
     return result
   }
 
   async function updateFeedbackStatus(id: number, status: number) {
-    const result = normalizeActionResult(
+    const raw = requireData(
       await operationsApi.updateFeedbackStatus(id, status),
-      '反馈状态已更新',
+      '反馈状态更新失败',
     )
+    const result = normalizeActionResult(raw, '反馈状态已更新')
     await fetchFeedbacks({ page: page.value, pageSize: size.value })
     return result
   }
@@ -468,7 +491,11 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function createCard(payload: CardPayload) {
-    const result = normalizeCardItem(await operationsApi.createCard(payload))
+    const raw = await operationsApi.createCard(payload)
+    const result = normalizeCardItem(raw)
+    if (!result.id) {
+      throw new Error('校园卡未开通成功，请确认后端数据')
+    }
     await fetchCards({ page: 1, pageSize: size.value })
     return result
   }
@@ -486,10 +513,8 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     id: number,
     payload: { amount: number; type?: number; location?: string; orderNo?: string },
   ) {
-    const result = normalizeActionResult(
-      await operationsApi.adjustCard(id, payload),
-      '余额调整成功',
-    )
+    const raw = requireData(await operationsApi.adjustCard(id, payload), '余额调整失败')
+    const result = normalizeActionResult(raw, '余额调整成功')
     await fetchCards({ page: page.value, pageSize: size.value })
     return result
   }
@@ -535,7 +560,10 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     broadcast = false,
   ): Promise<ReturnType<typeof normalizeActionResult> | CreateMessageResult> {
     const result = broadcast
-      ? normalizeActionResult(await operationsApi.broadcastMessage(payload), '广播消息已发送')
+      ? normalizeActionResult(
+          requireData(await operationsApi.broadcastMessage(payload), '广播消息发送失败'),
+          '广播消息已发送',
+        )
       : await operationsApi.createMessage(payload)
     await fetchMessages({ page: 1, pageSize: size.value })
     return result

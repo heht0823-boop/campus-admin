@@ -116,11 +116,15 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   async function saveItem(payload: UserPayload) {
     try {
       const result = await userApi.save(payload)
+      const item = normalizeCreateUserResult(result) as CreateUserResult
+      if (!item.id) {
+        throw new Error('用户未创建成功，请确认后端数据')
+      }
       await fetchList(
         { page: 1, pageSize: size.value, keyword: lastKeyword.value, role: lastRole.value },
         { force: true },
       )
-      return normalizeCreateUserResult(result) as CreateUserResult
+      return item
     } catch (err) {
       error.value = err
       throw err

@@ -152,6 +152,7 @@ export interface ClassListParams {
   page: number
   pageSize: number
   keyword?: string
+  college?: string
 }
 
 export type ClassListResult = PaginatedResult<ClassItem>

@@ -81,8 +81,12 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
   async function saveItem(payload: AnnouncementPayload) {
     try {
       const result = await announcementApi.save(payload)
+      const item = normalizeItem(result)
+      if (!item.id) {
+        throw new Error('公告未发布成功，请确认后端数据')
+      }
       await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
-      return normalizeItem(result)
+      return item
     } catch (err) {
       error.value = err
       throw err

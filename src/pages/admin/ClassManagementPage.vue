@@ -36,7 +36,7 @@
             搜索
           </button>
         </div>
-        <select v-model="filters.college" class="admin-select">
+        <select v-model="filters.college" class="admin-select" @change="loadList(1)">
           <option value="">全部学院</option>
           <option v-for="college in colleges" :key="college" :value="college">{{ college }}</option>
         </select>
@@ -63,7 +63,7 @@
       <DataState
         :loading="isLoading"
         :error="error"
-        :empty="visibleRows.length === 0"
+        :empty="list.length === 0"
         loading-text="班级列表加载中..."
         error-text="班级列表加载失败"
         empty-text="暂无符合条件的班级数据"
@@ -83,7 +83,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in visibleRows" :key="item.id">
+              <tr v-for="item in list" :key="item.id">
                 <td>
                   <strong>{{ item.name }}</strong>
                   <div class="subtle class-meta">{{ item.semester }}</div>
@@ -290,7 +290,6 @@ import { useAdminClassesStore } from '@/stores/adminClasses'
 import { useAdminUsersStore } from '@/stores/adminUsers'
 import { useUiStore } from '@/stores/ui'
 import type { ClassItem, ClassPayload } from '@/types/admin'
-import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
 import { positiveNumber, required, semester } from '@/utils/validators'
 import classIcon from '@/assets/icons/班级管理.png'
@@ -354,10 +353,6 @@ const {
   },
   onSubmit: persistForm,
 })
-
-const visibleRows = computed(() =>
-  list.value.filter((item) => (filters.college ? item.college === filters.college : true)),
-)
 
 const metricCards = computed(() => {
   const totalStudents = list.value.reduce((sum, item) => sum + item.studentCount, 0)
@@ -455,18 +450,18 @@ async function loadTeachers() {
 async function loadList(nextPage = 1) {
   try {
     await classesStore.fetchList(
-      { page: nextPage, pageSize: size.value, keyword: filters.keyword || undefined },
+      {
+        page: nextPage,
+        pageSize: size.value,
+        keyword: filters.keyword || undefined,
+        college: filters.college || undefined,
+      },
       { force: true },
     )
   } catch (loadError) {
     uiStore.push(loadError instanceof Error ? loadError.message : '班级列表加载失败', 'error')
   }
 }
-
-const debouncedLoad = debounce(() => {
-  loadList(1)
-}, 320)
-
 function openCreateModal() {
   editingItem.value = null
   resetForm()
