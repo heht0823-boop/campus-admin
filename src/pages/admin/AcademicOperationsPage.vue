@@ -33,14 +33,23 @@
 
     <section class="surface-card">
       <div class="admin-toolbar">
-        <input
-          v-if="activeConfig.keyword"
-          v-model="filters.keyword"
-          class="admin-input toolbar-search"
-          type="text"
-          :placeholder="activeConfig.keyword"
-          @input="debouncedLoad"
-        />
+        <div class="search-group" v-if="activeConfig.keyword">
+          <input
+            v-model="filters.keyword"
+            class="admin-input toolbar-search"
+            type="text"
+            :placeholder="activeConfig.keyword"
+            @blur="loadActive(1)"
+            @keyup.enter="loadActive(1)"
+          />
+          <button
+            class="admin-button admin-button--secondary search-btn"
+            type="button"
+            @click="loadActive(1)"
+          >
+            搜索
+          </button>
+        </div>
         <input
           v-if="activeConfig.courseFilter"
           v-model.number="filters.courseId"
@@ -221,7 +230,18 @@
       subtitle="字段与接口文档保持一致，提交前会按当前业务类型整理请求体"
       width="min(980px, calc(100vw - 32px))"
     >
-      <form class="form-grid" @submit.prevent="submitModal">
+      <BatchConfigModal
+        v-if="batchConfigVisible"
+        ref="batchConfigRef"
+        :class-options="classOptions"
+        :selected-class-ids="batchSelectedIds"
+        :default-config="batchDefaultConfig"
+        :mode="batchMode"
+        @confirm="handleBatchConfirm"
+        @cancel="cancelBatchConfig"
+      />
+
+      <form v-else class="form-grid" @submit.prevent="submitModal">
         <template v-if="formType === 'timetables'">
           <SelectField
             v-model.number="timetableForm.courseId"
@@ -237,6 +257,15 @@
             required
           />
           <MultiSelectTable v-model="timetableClassIds" label="班级" :options="classOptions" />
+          <div v-if="timetableClassIds.length > 1" class="field field--full batch-trigger-row">
+            <button
+              class="admin-button admin-button--secondary"
+              type="button"
+              @click="showBatchConfig('timetable')"
+            >
+              批量配置（{{ timetableClassIds.length }} 个班级）
+            </button>
+          </div>
           <FieldInput
             v-model.number="timetableForm.weekStart"
             label="开始周"
@@ -295,6 +324,15 @@
           />
           <FieldInput v-model="examForm.location" label="考试地点" required />
           <MultiSelectTable v-model="examClassIds" label="考试班级" :options="classOptions" />
+          <div v-if="examClassIds.length > 1" class="field field--full batch-trigger-row">
+            <button
+              class="admin-button admin-button--secondary"
+              type="button"
+              @click="showBatchConfig('exam')"
+            >
+              批量配置（{{ examClassIds.length }} 个班级）
+            </button>
+          </div>
         </template>
 
         <template v-else-if="formType === 'scores'">
@@ -520,12 +558,30 @@
       </form>
 
       <template #footer="{ close }">
-        <button class="admin-button admin-button--secondary" type="button" @click="close()">
-          取消
-        </button>
-        <button class="admin-button admin-button--primary" type="button" @click="submitModal">
-          提交
-        </button>
+        <template v-if="batchConfigVisible">
+          <button
+            class="admin-button admin-button--secondary"
+            type="button"
+            @click="cancelBatchConfig"
+          >
+            返回表单
+          </button>
+          <button
+            class="admin-button admin-button--primary"
+            type="button"
+            @click="batchConfigRef?.handleConfirm()"
+          >
+            确认配置，开始提交 ({{ batchSelectedIds.length }} 条)
+          </button>
+        </template>
+        <template v-else>
+          <button class="admin-button admin-button--secondary" type="button" @click="close()">
+            取消
+          </button>
+          <button class="admin-button admin-button--primary" type="button" @click="submitModal">
+            提交
+          </button>
+        </template>
       </template>
     </BaseModal>
 
@@ -536,13 +592,62 @@
     >
       <DetailGrid :items="detailItems" />
     </BaseModal>
+
+    <BaseModal
+      v-model="batchProgressOpen"
+      title="批量提交进度"
+      :close-on-backdrop="false"
+      :close-on-esc="false"
+    >
+      <div class="batch-progress-body">
+        <div class="batch-progress-bar-wrap">
+          <div class="batch-progress-bar">
+            <div class="batch-progress-fill" :style="{ width: batchProgressPercent + '%' }"></div>
+          </div>
+          <span class="batch-progress-text">
+            {{ batchProgressDone }} / {{ batchProgressTotal }}
+          </span>
+        </div>
+        <div v-if="batchProgressDone >= batchProgressTotal" class="batch-results">
+          <div v-if="batchFailures.length > 0" class="batch-results-failures">
+            <h4>提交失败 ({{ batchFailures.length }} 条)</h4>
+            <ul>
+              <li v-for="(item, idx) in batchFailures" :key="idx">
+                <strong>{{ item.className }}</strong
+                >: {{ item.reason }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="batchSuccesses.length > 0" class="batch-results-successes">
+            <h4>提交成功 ({{ batchSuccesses.length }} 条)</h4>
+            <ul>
+              <li v-for="(item, idx) in batchSuccesses" :key="idx">
+                {{ item.className }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <template #footer="{ close }">
+        <button
+          class="admin-button admin-button--primary"
+          type="button"
+          :disabled="batchProgressDone < batchProgressTotal"
+          @click="closeBatchProgress(close)"
+        >
+          {{ batchProgressDone >= batchProgressTotal ? '关闭' : '提交中...' }}
+        </button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, defineComponent, h, onMounted, reactive, ref } from 'vue'
+import { computed, defineComponent, h, onMounted, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import BaseModal from '@/components/common/BaseModal.vue'
+import BatchConfigModal from '@/components/common/BatchConfigModal.vue'
+import type { ExamBatchRow, TimetableBatchRow } from '@/components/common/BatchConfigModal.vue'
 import DataState from '@/components/common/DataState.vue'
 import DetailGrid from '@/components/common/DetailGrid.vue'
 import MetricCard from '@/components/common/MetricCard.vue'
@@ -564,7 +669,6 @@ import {
   type ScorePayload,
   type TimetablePayload,
 } from '@/types/admin'
-import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
 import courseIcon from '@/assets/icons/课程管理.png'
 import selectionIcon from '@/assets/icons/选修.png'
@@ -722,6 +826,126 @@ const timetableClassIds = ref<string[]>([])
 const examClassIds = ref<string[]>([])
 const messageUserIds = ref('')
 const messageBroadcast = ref<'single' | 'broadcast'>('single')
+
+const batchConfigRef = ref<InstanceType<typeof BatchConfigModal> | null>(null)
+const batchConfigVisible = ref(false)
+const batchMode = ref<'timetable' | 'exam'>('timetable')
+const batchSelectedIds = ref<string[]>([])
+const batchConfigRows = ref<TimetableBatchRow[] | ExamBatchRow[]>([])
+
+const batchProgressOpen = ref(false)
+const batchProgressDone = ref(0)
+const batchProgressTotal = ref(0)
+const batchProgressPercent = ref(0)
+const batchFailures = ref<Array<{ className: string; reason: string }>>([])
+const batchSuccesses = ref<Array<{ className: string }>>([])
+
+const batchDefaultConfig = computed(() => {
+  if (batchMode.value === 'timetable') {
+    return {
+      weekStart: timetableForm.weekStart,
+      weekEnd: timetableForm.weekEnd,
+      weekday: timetableForm.weekday,
+      section: timetableForm.section,
+      location: timetableForm.location,
+    }
+  }
+  return {
+    examDate: examForm.examDate,
+    examTime: examForm.examTime,
+    location: examForm.location,
+  }
+})
+
+watch(modalOpen, (open) => {
+  if (!open) {
+    batchConfigVisible.value = false
+  }
+})
+
+function showBatchConfig(mode: 'timetable' | 'exam') {
+  batchMode.value = mode
+  batchSelectedIds.value =
+    mode === 'timetable' ? [...timetableClassIds.value] : [...examClassIds.value]
+  batchConfigVisible.value = true
+}
+
+function cancelBatchConfig() {
+  batchConfigVisible.value = false
+}
+
+function handleBatchConfirm(rows: TimetableBatchRow[] | ExamBatchRow[]) {
+  batchConfigRows.value = rows
+  batchConfigVisible.value = false
+  executeBatchSubmit()
+}
+
+async function executeBatchSubmit() {
+  const rows = batchConfigRows.value
+  if (rows.length === 0) return
+
+  batchProgressOpen.value = true
+  batchProgressTotal.value = rows.length
+  batchProgressDone.value = 0
+  batchProgressPercent.value = 0
+  batchFailures.value = []
+  batchSuccesses.value = []
+
+  for (const row of rows) {
+    try {
+      if (batchMode.value === 'timetable') {
+        const r = row as TimetableBatchRow
+        await store.saveTimetable(
+          {
+            ...timetableForm,
+            classIds: [r.classId],
+            weekStart: r.weekStart,
+            weekEnd: r.weekEnd,
+            weekday: r.weekday,
+            section: r.section,
+            location: r.location,
+          },
+          undefined,
+        )
+      } else {
+        const r = row as ExamBatchRow
+        const courseName =
+          courseOptions.value.find((o) => Number(o.id ?? o.courseId) === examForm.courseId)
+            ?.label ?? ''
+        await store.saveExam(
+          {
+            ...examForm,
+            courseName,
+            classId: null,
+            classIds: [r.classId],
+            examDate: r.examDate,
+            examTime: r.examTime,
+            location: r.location,
+          },
+          undefined,
+        )
+      }
+      batchSuccesses.value.push({ className: row.className })
+    } catch (err) {
+      batchFailures.value.push({
+        className: row.className,
+        reason: err instanceof Error ? err.message : '未知错误',
+      })
+    }
+    batchProgressDone.value++
+    batchProgressPercent.value = Math.round(
+      (batchProgressDone.value / batchProgressTotal.value) * 100,
+    )
+  }
+
+  store.fetchOptions()
+  await loadActive(1)
+}
+
+function closeBatchProgress(closeFn: () => void) {
+  batchProgressOpen.value = false
+  closeFn()
+}
 
 const timetableForm = reactive<TimetablePayload>({
   courseId: 0,
@@ -1206,10 +1430,6 @@ async function loadActive(nextPage = 1) {
   }
 }
 
-const debouncedLoad = debounce(() => {
-  loadActive(1)
-}, 320)
-
 function resetFilters() {
   Object.assign(filters, {
     keyword: '',
@@ -1240,6 +1460,7 @@ function parseSelectedIds(value: string[]) {
 function openCreateModal() {
   selectedRow.value = null
   formType.value = activeTab.value
+  batchConfigVisible.value = false
   selectionUserIds.value = []
   selectionClassIds.value = []
   timetableClassIds.value = []
@@ -1252,6 +1473,7 @@ function openCreateModal() {
 function openEditModal(row: Row) {
   selectedRow.value = row
   formType.value = activeTab.value
+  batchConfigVisible.value = false
 
   if (activeTab.value === 'timetables') Object.assign(timetableForm, row)
   if (activeTab.value === 'timetables') {
@@ -1338,9 +1560,13 @@ async function submitModal() {
       })
     }
     if (formType.value === 'exams') {
+      const courseName =
+        courseOptions.value.find((o) => Number(o.id ?? o.courseId) === examForm.courseId)?.label ??
+        ''
       await store.saveExam(
         {
           ...examForm,
+          courseName,
           classId: examForm.classId || null,
           classIds: parseSelectedIds(examClassIds.value),
         },
@@ -1540,6 +1766,75 @@ onMounted(() => {
       background: rgba(255, 255, 255, 0.16);
     }
   }
+}
+
+.batch-trigger-row {
+  display: flex;
+  align-items: center;
+}
+
+.batch-progress-body {
+  display: grid;
+  gap: 20px;
+}
+
+.batch-progress-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.batch-progress-bar {
+  flex: 1;
+  height: 12px;
+  background: var(--color-surface-container);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.batch-progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.batch-progress-text {
+  font: var(--font-body-md);
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+}
+
+.batch-results {
+  display: grid;
+  gap: 16px;
+}
+
+.batch-results-failures,
+.batch-results-successes {
+  h4 {
+    margin: 0 0 8px;
+    font: var(--font-h3);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 4px;
+  }
+
+  li {
+    font-size: 0.9rem;
+  }
+}
+
+.batch-results-failures {
+  color: var(--color-error);
+}
+
+.batch-results-successes {
+  color: #2e7d32;
 }
 
 .toolbar-search {

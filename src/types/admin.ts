@@ -344,6 +344,7 @@ export type ExamListResult = PaginatedResult<ExamItem>
 
 export interface ExamPayload {
   courseId: number
+  courseName?: string
   examDate: string
   examTime: string
   location: string

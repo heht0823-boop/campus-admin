@@ -19,13 +19,23 @@
 
     <section class="surface-card">
       <div class="admin-toolbar">
-        <input
-          v-model="filters.keyword"
-          class="admin-input toolbar-search"
-          type="text"
-          placeholder="搜索班级名、学院、专业、学期"
-          @input="debouncedLoad"
-        />
+        <div class="search-group">
+          <input
+            v-model="filters.keyword"
+            class="admin-input toolbar-search"
+            type="text"
+            placeholder="搜索班级名、学院、专业、学期"
+            @blur="loadList(1)"
+            @keyup.enter="loadList(1)"
+          />
+          <button
+            class="admin-button admin-button--secondary search-btn"
+            type="button"
+            @click="loadList(1)"
+          >
+            搜索
+          </button>
+        </div>
         <select v-model="filters.college" class="admin-select">
           <option value="">全部学院</option>
           <option v-for="college in colleges" :key="college" :value="college">{{ college }}</option>

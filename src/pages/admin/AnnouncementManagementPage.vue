@@ -19,13 +19,19 @@
 
     <section class="surface-card">
       <div class="admin-toolbar">
-        <input
-          v-model="filters.keyword"
-          class="admin-input toolbar-search"
-          type="text"
-          placeholder="搜索标题、内容、发布人"
-          @input="debouncedLoad"
-        />
+        <div class="search-group">
+          <input
+            v-model="filters.keyword"
+            class="admin-input toolbar-search"
+            type="text"
+            placeholder="搜索标题、内容、发布人"
+            @blur="loadList(1)"
+            @keyup.enter="loadList(1)"
+          />
+          <button class="admin-button admin-button--secondary search-btn" type="button" @click="loadList(1)">
+            搜索
+          </button>
+        </div>
         <button
           class="admin-button admin-button--secondary"
           type="button"

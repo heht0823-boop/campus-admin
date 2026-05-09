@@ -21,13 +21,19 @@
 
     <section class="surface-card">
       <div class="admin-toolbar">
-        <input
-          v-model="filters.keyword"
-          class="admin-input toolbar-search"
-          type="text"
-          placeholder="搜索姓名、学号/工号、手机号"
-          @input="debouncedLoad"
-        />
+        <div class="search-group">
+          <input
+            v-model="filters.keyword"
+            class="admin-input toolbar-search"
+            type="text"
+            placeholder="搜索姓名、学号/工号、手机号"
+            @blur="loadList(1)"
+            @keyup.enter="loadList(1)"
+          />
+          <button class="admin-button admin-button--secondary search-btn" type="button" @click="loadList(1)">
+            搜索
+          </button>
+        </div>
         <select v-model="filters.role" class="admin-select" @change="loadList(1)">
           <option value="">全部角色</option>
           <option value="1">学生</option>
