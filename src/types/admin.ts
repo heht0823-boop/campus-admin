@@ -724,6 +724,9 @@ export interface UserStatistics {
 
 export interface ClassStatistics {
   totalClasses: number
+  total: number
+  page: number
+  pageSize: number
   classStudentStats: ClassStudentStat[]
 }
 
@@ -731,6 +734,9 @@ export interface CourseStatistics {
   totalCourses: number
   requiredCourses: number
   electiveCourses: number
+  total: number
+  page: number
+  pageSize: number
   courseEnrollment: CourseEnrollmentStat[]
 }
 
@@ -752,6 +758,10 @@ export interface ClassStudentStat {
   id: number
   name: string
   studentCount: number
+  major?: string
+  college?: string
+  teacherName?: string
+  teacherTitle?: string
 }
 
 export interface CourseEnrollmentStat {
@@ -760,6 +770,11 @@ export interface CourseEnrollmentStat {
   capacity: number
   currentCount: number
   enrollmentRate: string
+  type?: number
+  typeText?: string
+  credit?: number
+  semester?: string
+  teacherName?: string
 }
 
 export interface ScoreDistributionStat {

@@ -1,4 +1,4 @@
-﻿import { computed, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import {
   getCardStatistics,
@@ -59,31 +59,14 @@ export const useAdminStatisticsStore = defineStore('admin-statistics', () => {
     },
   ])
 
-  async function fetchOverview(options: { force?: boolean } = {}) {
-    if (
-      !options.force &&
-      user.value &&
-      classStats.value &&
-      course.value &&
-      score.value &&
-      card.value
-    ) {
-      return {
-        user: user.value,
-        classStats: classStats.value,
-        course: course.value,
-        score: score.value,
-        card: card.value,
-      }
-    }
-
+  async function fetchOverview(options: { force?: boolean; classPage?: number; coursePage?: number } = {}) {
     isLoading.value = true
     error.value = null
     try {
       const [userResult, classResult, courseResult, scoreResult, cardResult] = await Promise.all([
         getUserStatistics(),
-        getClassStatistics(),
-        getCourseStatistics(),
+        getClassStatistics({ page: options.classPage ?? 1, pageSize: 20 }),
+        getCourseStatistics({ page: options.coursePage ?? 1, pageSize: 20 }),
         getScoreStatistics(),
         getCardStatistics(),
       ])

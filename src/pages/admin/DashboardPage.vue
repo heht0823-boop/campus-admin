@@ -111,7 +111,7 @@
               <strong>{{ formatCompactNumber(classStats?.totalClasses ?? 0) }} 个班级</strong>
             </div>
             <div class="progress-list">
-              <div v-for="item in topClasses" :key="item.id" class="progress-list__row">
+              <div v-for="item in classList" :key="item.id" class="progress-list__row">
                 <div>
                   <strong>{{ item.name }}</strong>
                   <span>{{ formatCompactNumber(item.studentCount) }} 人</span>
@@ -120,6 +120,17 @@
                   <div :style="{ width: `${(item.studentCount / maxClassCount) * 100}%` }"></div>
                 </div>
               </div>
+            </div>
+            <div
+              v-if="classStats?.total && classStats?.total > CLASS_PAGE_SIZE"
+              class="pagination-wrapper"
+            >
+              <TablePagination
+                :total="classStats?.total ?? 0"
+                :page="classPage"
+                :pageSize="CLASS_PAGE_SIZE"
+                @change="handleClassPageChange"
+              />
             </div>
           </article>
 
@@ -132,7 +143,7 @@
               <strong>{{ formatCompactNumber(course?.totalCourses ?? 0) }} 门课程</strong>
             </div>
             <div class="progress-list">
-              <div v-for="item in topCourses" :key="item.id" class="progress-list__row">
+              <div v-for="item in courseList" :key="item.id" class="progress-list__row">
                 <div>
                   <strong>{{ item.name }}</strong>
                   <span
@@ -145,6 +156,17 @@
                 </div>
                 <span class="subtle">{{ formatPercent(Number(item.enrollmentRate)) }}</span>
               </div>
+            </div>
+            <div
+              v-if="course?.total && course?.total > COURSE_PAGE_SIZE"
+              class="pagination-wrapper"
+            >
+              <TablePagination
+                :total="course?.total ?? 0"
+                :page="coursePage"
+                :pageSize="COURSE_PAGE_SIZE"
+                @change="handleCoursePageChange"
+              />
             </div>
           </article>
         </div>
@@ -172,24 +194,31 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import DataState from '@/components/common/DataState.vue'
 import MetricCard from '@/components/common/MetricCard.vue'
+import TablePagination from '@/components/common/TablePagination.vue'
 import { useAdminStatisticsStore } from '@/stores/adminStatistics'
 import { useUiStore } from '@/stores/ui'
 import { formatCompactNumber, formatPercent } from '@/utils/format'
+
+const CLASS_PAGE_SIZE = 20
+const COURSE_PAGE_SIZE = 20
 
 const statisticsStore = useAdminStatisticsStore()
 const uiStore = useUiStore()
 const { overviewCards, user, classStats, course, score, card, isLoading, error } =
   storeToRefs(statisticsStore)
 
-const topClasses = computed(() => classStats.value?.classStudentStats ?? [])
-const topCourses = computed(() => course.value?.courseEnrollment ?? [])
+const classPage = ref(1)
+const coursePage = ref(1)
+
+const classList = computed(() => classStats.value?.classStudentStats ?? [])
+const courseList = computed(() => course.value?.courseEnrollment ?? [])
 const scoreDistribution = computed(() => score.value?.scoreDistribution ?? [])
 const maxClassCount = computed(() =>
-  Math.max(...topClasses.value.map((item) => item.studentCount), 1),
+  Math.max(...classList.value.map((item) => item.studentCount), 1),
 )
 const maxScoreCount = computed(() =>
   Math.max(...scoreDistribution.value.map((item) => item.count), 1),
@@ -221,10 +250,24 @@ const roleChartStyle = computed(() => {
 
 async function loadData(force = false) {
   try {
-    await statisticsStore.fetchOverview({ force })
+    await statisticsStore.fetchOverview({
+      force,
+      classPage: classPage.value,
+      coursePage: coursePage.value,
+    })
   } catch (loadError) {
     uiStore.push(loadError instanceof Error ? loadError.message : '统计数据加载失败。', 'error')
   }
+}
+
+async function handleClassPageChange(page: number) {
+  classPage.value = page
+  await loadData()
+}
+
+async function handleCoursePageChange(page: number) {
+  coursePage.value = page
+  await loadData()
 }
 
 onMounted(() => {
@@ -391,6 +434,12 @@ onMounted(() => {
   strong {
     text-align: right;
   }
+}
+
+.pagination-wrapper {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-surface-container-highest);
 }
 
 @media (max-width: 1100px) {

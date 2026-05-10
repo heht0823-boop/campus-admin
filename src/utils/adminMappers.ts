@@ -163,8 +163,12 @@ export function normalizeTimetableItem(item: unknown): TimetableItem {
     location: toOptionalString(pick(item, ['location'])),
     semester: toStringValue(pick(item, ['semester', 'term'])),
     studentCount: toOptionalNumber(pick(item, ['studentCount', 'student_count'])),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
-    updateTime: toOptionalString(pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
+    updateTime: toOptionalString(
+      pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at']),
+    ),
   }
 }
 
@@ -184,7 +188,9 @@ export function normalizeCourseSelectionItem(item: unknown): CourseSelectionItem
     className: toOptionalString(pick(item, ['className', 'class_name'])),
     semester: toOptionalString(pick(item, ['semester', 'term'])),
     status: normalizeStatus(pick(item, ['status']), 1),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
   }
 }
 
@@ -214,15 +220,21 @@ export function normalizeExamItem(item: unknown): ExamItem {
     teacherUserId: toOptionalNumber(pick(item, ['teacherUserId', 'teacher_user_id'])),
     teacherName: toOptionalString(pick(item, ['teacherName', 'teacher_name'])),
     classIds: Array.isArray(classIds) ? classIds.map((id) => toNumber(id)).filter(Boolean) : [],
-    classNames: Array.isArray(classNames) ? classNames.map((name) => toStringValue(name)).filter(Boolean) : [],
+    classNames: Array.isArray(classNames)
+      ? classNames.map((name) => toStringValue(name)).filter(Boolean)
+      : [],
     examDate: toStringValue(pick(item, ['examDate', 'exam_date'])),
     examTime: toStringValue(pick(item, ['examTime', 'exam_time'])),
     location: toStringValue(pick(item, ['location'])),
     studentCount: toNumber(pick(item, ['studentCount', 'student_count'])),
     status: toStringValue(pick(item, ['status']), 'upcoming'),
     students: Array.isArray(students) ? students.map(normalizeExamStudentItem) : [],
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
-    updateTime: toOptionalString(pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
+    updateTime: toOptionalString(
+      pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at']),
+    ),
   }
 }
 
@@ -250,8 +262,12 @@ export function normalizeScoreItem(item: unknown): ScoreItem {
     finalWeight: toOptionalNumber(pick(item, ['finalWeight', 'final_weight'])),
     classRank: toOptionalNumber(pick(item, ['classRank', 'class_rank'])),
     teacherComment: toOptionalString(pick(item, ['teacherComment', 'teacher_comment'])),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
-    updateTime: toOptionalString(pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
+    updateTime: toOptionalString(
+      pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at']),
+    ),
   }
 }
 
@@ -269,7 +285,9 @@ export function normalizeEvaluationTaskItem(item: unknown): EvaluationTaskItem {
     score: toOptionalNumber(pick(item, ['score'])),
     content: toOptionalString(pick(item, ['content'])),
     status: normalizeStatus(pick(item, ['status']), 0),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
   }
 }
 
@@ -297,7 +315,9 @@ export function normalizeEvaluationResultSummary(item: unknown): EvaluationResul
           studentId: toOptionalString(pick(row, ['studentId', 'student_id'])),
           score: toNumber(pick(row, ['score'])),
           content: toOptionalString(pick(row, ['content'])),
-          createTime: toOptionalString(pick(row, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+          createTime: toOptionalString(
+            pick(row, ['createTime', 'create_time', 'createdAt', 'created_at']),
+          ),
         }))
       : [],
   }
@@ -339,8 +359,12 @@ export function normalizeFeedbackItem(item: unknown): FeedbackItem {
     handleUserId: toOptionalNumber(pick(item, ['handleUserId', 'handle_user_id'])),
     handleContent: toOptionalString(pick(item, ['handleContent', 'handle_content'])),
     satisfaction: toOptionalNumber(pick(item, ['satisfaction'])),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
-    updateTime: toOptionalString(pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
+    updateTime: toOptionalString(
+      pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at']),
+    ),
   }
 }
 
@@ -367,8 +391,12 @@ export function normalizeCardItem(item: unknown): CardItem {
     cardNo: toStringValue(pick(item, ['cardNo', 'card_no'])),
     balance: toNumber(pick(item, ['balance'])),
     status: toNumber(pick(item, ['status']), 1),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
-    updateTime: toOptionalString(pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
+    updateTime: toOptionalString(
+      pick(item, ['updateTime', 'update_time', 'updatedAt', 'updated_at']),
+    ),
   }
 }
 
@@ -380,7 +408,9 @@ export function normalizeCardRecordItem(item: unknown): CardRecordItem {
     type: toNumber(pick(item, ['type'])),
     location: toOptionalString(pick(item, ['location'])),
     orderNo: toOptionalString(pick(item, ['orderNo', 'order_no'])),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
   }
 }
 
@@ -394,7 +424,9 @@ export function normalizeMessageItem(item: unknown): MessageItem {
     content: toStringValue(pick(item, ['content'])),
     relatedId: toOptionalNumber(pick(item, ['relatedId', 'related_id'])),
     isRead: pick(item, ['isRead', 'is_read']),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
   }
 }
 
@@ -434,32 +466,43 @@ export function normalizeOptionItem(item: unknown): OptionItem {
     teacherUserId: toOptionalNumber(pick(item, ['teacherUserId', 'teacher_user_id'])),
     teacherName: toOptionalString(pick(item, ['teacherName', 'teacher_name'])),
     semester: toOptionalString(pick(item, ['semester', 'term'])),
-    hasScore: pick(item, ['hasScore', 'has_score']) === undefined ? undefined : Boolean(pick(item, ['hasScore', 'has_score'])),
+    hasScore:
+      pick(item, ['hasScore', 'has_score']) === undefined
+        ? undefined
+        : Boolean(pick(item, ['hasScore', 'has_score'])),
   }
 }
 
 export function normalizeBusinessItem(item: unknown): BusinessItem {
   return {
     id: toNumber(pick(item, ['id'])),
-    moduleType: toStringValue(pick(item, ['moduleType', 'module_type', 'businessType', 'business_type'])),
+    moduleType: toStringValue(
+      pick(item, ['moduleType', 'module_type', 'businessType', 'business_type']),
+    ),
     title: toOptionalString(pick(item, ['title', 'name'])),
     content: toOptionalString(pick(item, ['content', 'description'])),
     userName: toOptionalString(pick(item, ['userName', 'user_name', 'name'])),
     status: toOptionalNumber(pick(item, ['status'])),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
   }
 }
 
 export function normalizeBusinessOrderItem(item: unknown): BusinessOrderItem {
   return {
     id: toNumber(pick(item, ['id', 'orderId', 'order_id'])),
-    businessType: toOptionalString(pick(item, ['businessType', 'business_type', 'moduleType', 'module_type'])),
+    businessType: toOptionalString(
+      pick(item, ['businessType', 'business_type', 'moduleType', 'module_type']),
+    ),
     title: toOptionalString(pick(item, ['title', 'name', 'orderNo', 'order_no'])),
     userName: toOptionalString(pick(item, ['userName', 'user_name', 'name'])),
     status: toOptionalNumber(pick(item, ['status'])),
     payStatus: toOptionalNumber(pick(item, ['payStatus', 'pay_status'])),
     amount: toOptionalNumber(pick(item, ['amount', 'price'])),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
   }
 }
 
@@ -470,7 +513,9 @@ export function normalizeBusinessCommentItem(item: unknown): BusinessCommentItem
     content: toOptionalString(pick(item, ['content'])),
     userName: toOptionalString(pick(item, ['userName', 'user_name', 'name'])),
     status: toOptionalNumber(pick(item, ['status'])),
-    createTime: toOptionalString(pick(item, ['createTime', 'create_time', 'createdAt', 'created_at'])),
+    createTime: toOptionalString(
+      pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
+    ),
   }
 }
 
@@ -494,7 +539,9 @@ export function normalizeActionResult(payload: unknown, fallback: string): Actio
 export function normalizeResetPasswordResult(payload: unknown): ResetPasswordResult {
   return {
     ...normalizeActionResult(payload, '重置密码成功'),
-    defaultPassword: toStringValue(pick(payload, ['defaultPassword', 'default_password', 'password'])),
+    defaultPassword: toStringValue(
+      pick(payload, ['defaultPassword', 'default_password', 'password']),
+    ),
   }
 }
 
@@ -520,11 +567,18 @@ export function normalizeClassStatistics(item: unknown): ClassStatistics {
 
   return {
     totalClasses: toNumber(pick(item, ['totalClasses', 'total_classes'])),
+    total: toNumber(pick(item, ['total'])),
+    page: toNumber(pick(item, ['page']), 1),
+    pageSize: toNumber(pick(item, ['pageSize', 'page_size']), 20),
     classStudentStats: Array.isArray(rows)
       ? rows.map((row) => ({
           id: toNumber(pick(row, ['id', 'classId'])),
           name: toStringValue(pick(row, ['name', 'className'])),
           studentCount: toNumber(pick(row, ['studentCount', 'student_count', 'count'])),
+          major: toOptionalString(pick(row, ['major'])),
+          college: toOptionalString(pick(row, ['college'])),
+          teacherName: toOptionalString(pick(row, ['teacherName', 'teacher_name'])),
+          teacherTitle: toOptionalString(pick(row, ['teacherTitle', 'teacher_title'])),
         }))
       : [],
   }
@@ -537,6 +591,11 @@ export function normalizeCourseEnrollment(item: unknown): CourseEnrollmentStat {
     capacity: toNumber(pick(item, ['capacity', 'maxStudent', 'max_student'])),
     currentCount: toNumber(pick(item, ['currentCount', 'current_count'])),
     enrollmentRate: toStringValue(pick(item, ['enrollmentRate', 'enrollment_rate']), '0'),
+    type: toOptionalNumber(pick(item, ['type'])),
+    typeText: toOptionalString(pick(item, ['typeText', 'type_text'])),
+    credit: toOptionalNumber(pick(item, ['credit'])),
+    semester: toOptionalString(pick(item, ['semester', 'term'])),
+    teacherName: toOptionalString(pick(item, ['teacherName', 'teacher_name'])),
   }
 }
 
@@ -547,6 +606,9 @@ export function normalizeCourseStatistics(item: unknown): CourseStatistics {
     totalCourses: toNumber(pick(item, ['totalCourses', 'total_courses'])),
     requiredCourses: toNumber(pick(item, ['requiredCourses', 'required_courses'])),
     electiveCourses: toNumber(pick(item, ['electiveCourses', 'elective_courses'])),
+    total: toNumber(pick(item, ['total'])),
+    page: toNumber(pick(item, ['page']), 1),
+    pageSize: toNumber(pick(item, ['pageSize', 'page_size']), 20),
     courseEnrollment: Array.isArray(rows) ? rows.map(normalizeCourseEnrollment) : [],
   }
 }

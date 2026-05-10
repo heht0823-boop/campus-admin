@@ -13,13 +13,13 @@ export function getUserStatistics() {
 }
 
 /** 获取班级统计。 */
-export function getClassStatistics() {
-  return http.get<ClassStatistics>('/api/admin/statistics/class')
+export function getClassStatistics(params?: { page?: number; pageSize?: number }) {
+  return http.get<ClassStatistics>('/api/admin/statistics/class', { params })
 }
 
 /** 获取课程统计。 */
-export function getCourseStatistics() {
-  return http.get<CourseStatistics>('/api/admin/statistics/course')
+export function getCourseStatistics(params?: { page?: number; pageSize?: number }) {
+  return http.get<CourseStatistics>('/api/admin/statistics/course', { params })
 }
 
 /** 获取成绩统计。 */

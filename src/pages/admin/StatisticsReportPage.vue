@@ -113,6 +113,17 @@
                 </div>
               </div>
             </div>
+            <div
+              v-if="classStats?.total && classStats?.total > CLASS_PAGE_SIZE"
+              class="pagination-wrapper"
+            >
+              <TablePagination
+                :total="classStats?.total ?? 0"
+                :page="classPage"
+                :pageSize="CLASS_PAGE_SIZE"
+                @change="handleClassPageChange"
+              />
+            </div>
           </article>
 
           <article class="report-panel surface-subcard">
@@ -140,6 +151,17 @@
                 <span class="subtle">占用率 {{ formatPercent(Number(item.enrollmentRate)) }}</span>
               </div>
             </div>
+            <div
+              v-if="course?.total && course?.total > COURSE_PAGE_SIZE"
+              class="pagination-wrapper"
+            >
+              <TablePagination
+                :total="course?.total ?? 0"
+                :page="coursePage"
+                :pageSize="COURSE_PAGE_SIZE"
+                @change="handleCoursePageChange"
+              />
+            </div>
           </article>
         </div>
       </DataState>
@@ -147,18 +169,25 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import DataState from '@/components/common/DataState.vue'
 import MetricCard from '@/components/common/MetricCard.vue'
+import TablePagination from '@/components/common/TablePagination.vue'
 import { useAdminStatisticsStore } from '@/stores/adminStatistics'
 import { useUiStore } from '@/stores/ui'
 import { formatCompactNumber, formatPercent } from '@/utils/format'
+
+const CLASS_PAGE_SIZE = 20
+const COURSE_PAGE_SIZE = 20
 
 const statisticsStore = useAdminStatisticsStore()
 const uiStore = useUiStore()
 const { user, classStats, course, score, card, overviewCards, isLoading, error } =
   storeToRefs(statisticsStore)
+
+const classPage = ref(1)
+const coursePage = ref(1)
 
 const scoreRows = computed(() => score.value?.scoreDistribution ?? [])
 const classRows = computed(() => classStats.value?.classStudentStats ?? [])
@@ -166,10 +195,24 @@ const courseRows = computed(() => course.value?.courseEnrollment ?? [])
 
 async function loadData(force = false) {
   try {
-    await statisticsStore.fetchOverview({ force })
+    await statisticsStore.fetchOverview({
+      force,
+      classPage: classPage.value,
+      coursePage: coursePage.value,
+    })
   } catch (loadError) {
     uiStore.push(loadError instanceof Error ? loadError.message : '报表加载失败。', 'error')
   }
+}
+
+async function handleClassPageChange(page: number) {
+  classPage.value = page
+  await loadData()
+}
+
+async function handleCoursePageChange(page: number) {
+  coursePage.value = page
+  await loadData()
 }
 
 onMounted(() => {
@@ -271,6 +314,12 @@ onMounted(() => {
     border-radius: inherit;
     background: linear-gradient(90deg, #2f67e7 0%, #082145 100%);
   }
+}
+
+.pagination-wrapper {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-surface-container-highest);
 }
 
 @media (max-width: 1100px) {
