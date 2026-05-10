@@ -3,17 +3,20 @@ import { computed, onBeforeUnmount, onMounted, useSlots, watch } from 'vue'
 
 const modelValue = defineModel<boolean>({ default: false })
 
-const props = withDefaults(defineProps<{
-  title: string
-  subtitle?: string
-  width?: string
-  closeOnBackdrop?: boolean
-  closeOnEsc?: boolean
-}>(), {
-  width: 'min(960px, calc(100vw - 32px))',
-  closeOnBackdrop: true,
-  closeOnEsc: true,
-})
+const props = withDefaults(
+  defineProps<{
+    title: string
+    subtitle?: string
+    width?: string
+    closeOnBackdrop?: boolean
+    closeOnEsc?: boolean
+  }>(),
+  {
+    width: 'min(960px, calc(100vw - 32px))',
+    closeOnBackdrop: true,
+    closeOnEsc: true,
+  },
+)
 
 const hasFooter = computed(() => Boolean(useSlots().footer))
 
@@ -63,7 +66,9 @@ onBeforeUnmount(() => {
               <h2>{{ title }}</h2>
               <p v-if="subtitle">{{ subtitle }}</p>
             </div>
-            <button class="base-modal__close" type="button" aria-label="关闭弹窗" @click="close">×</button>
+            <button class="base-modal__close" type="button" aria-label="关闭弹窗" @click="close">
+              ×
+            </button>
           </header>
 
           <div class="base-modal__body">
@@ -93,8 +98,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at top, rgba(90, 152, 255, 0.16), transparent 24%),
-    rgba(8, 25, 47, 0.54);
+    radial-gradient(circle at top, rgba(90, 152, 255, 0.16), transparent 24%), rgba(8, 25, 47, 0.54);
   backdrop-filter: blur(10px);
 }
 

@@ -2,7 +2,14 @@
 import { defineStore } from 'pinia'
 import { login } from '@/apis/auth'
 import type { AuthUser, LoginPayload } from '@/types/admin'
-import { clearStoredUser, clearToken, getStoredUser, getToken, setStoredUser, setToken } from '@/utils/storage'
+import {
+  clearStoredUser,
+  clearToken,
+  getStoredUser,
+  getToken,
+  setStoredUser,
+  setToken,
+} from '@/utils/storage'
 import { normalizeAuthUser } from '@/utils/adminMappers'
 import { pick, toStringValue } from '@/utils/apiNormalize'
 

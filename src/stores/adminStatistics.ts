@@ -59,7 +59,9 @@ export const useAdminStatisticsStore = defineStore('admin-statistics', () => {
     },
   ])
 
-  async function fetchOverview(options: { force?: boolean; classPage?: number; coursePage?: number } = {}) {
+  async function fetchOverview(
+    options: { force?: boolean; classPage?: number; coursePage?: number } = {},
+  ) {
     isLoading.value = true
     error.value = null
     try {

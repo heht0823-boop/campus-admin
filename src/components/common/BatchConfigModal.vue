@@ -72,7 +72,6 @@ interface TableRow {
 }
 
 const rows = reactive<TableRow[]>([])
-console.log(rows)
 
 const isTimetable = computed(() => props.mode === 'timetable')
 
@@ -82,7 +81,7 @@ function resolveClassName(id: string) {
 }
 
 function buildRows() {
-  const config = props.defaultConfig as Record<string, unknown>
+  const config = props.defaultConfig as unknown as Record<string, unknown>
   const result: TableRow[] = props.selectedClassIds.map((id) => ({
     classId: Number(id),
     className: resolveClassName(id),

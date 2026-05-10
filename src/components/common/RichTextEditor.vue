@@ -31,7 +31,12 @@ watch(
   <div class="rich-editor">
     <div class="rich-editor__toolbar">
       <button class="rich-editor__tool" type="button" title="加粗" @click="exec('bold')">B</button>
-      <button class="rich-editor__tool" type="button" title="段落" @click="exec('formatBlock', 'p')">
+      <button
+        class="rich-editor__tool"
+        type="button"
+        title="段落"
+        @click="exec('formatBlock', 'p')"
+      >
         P
       </button>
       <button

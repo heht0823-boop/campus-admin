@@ -1,5 +1,11 @@
 import http from '@/utils/request'
-import type { ActionResult, CourseItem, CourseListParams, CourseListResult, CoursePayload } from '@/types/admin'
+import type {
+  ActionResult,
+  CourseItem,
+  CourseListParams,
+  CourseListResult,
+  CoursePayload,
+} from '@/types/admin'
 import { compactParams, normalizeListParams } from '@/utils/apiNormalize'
 
 /** 获取课程列表。 */

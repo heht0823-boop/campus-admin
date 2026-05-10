@@ -30,7 +30,11 @@
             @blur="loadList(1)"
             @keyup.enter="loadList(1)"
           />
-          <button class="admin-button admin-button--secondary search-btn" type="button" @click="loadList(1)">
+          <button
+            class="admin-button admin-button--secondary search-btn"
+            type="button"
+            @click="loadList(1)"
+          >
             搜索
           </button>
         </div>

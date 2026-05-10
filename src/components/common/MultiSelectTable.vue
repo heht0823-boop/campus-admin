@@ -1,50 +1,58 @@
-<script setup lang="ts">import { computed } from 'vue';
-import type { OptionItem } from '@/types/admin';
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { OptionItem } from '@/types/admin'
 const props = defineProps<{
- modelValue: string[];
- label: string;
- options: OptionItem[];
- valueMode?: 'id' | 'user';
-}>();
+  modelValue: string[]
+  label: string
+  options: OptionItem[]
+  valueMode?: 'id' | 'user'
+}>()
 const emit = defineEmits<{
- (e: 'update:modelValue', value: string[]): void;
-}>();
+  (e: 'update:modelValue', value: string[]): void
+}>()
 const allSelected = computed(() => {
- return props.options.length > 0 && props.options.every((opt) => props.modelValue.includes(String(opt.id)));
-});
+  return (
+    props.options.length > 0 &&
+    props.options.every((opt) => props.modelValue.includes(String(opt.id)))
+  )
+})
 const partialSelected = computed(() => {
- return !allSelected.value && props.modelValue.length > 0 && props.options.some((opt) => props.modelValue.includes(String(opt.id)));
-});
+  return (
+    !allSelected.value &&
+    props.modelValue.length > 0 &&
+    props.options.some((opt) => props.modelValue.includes(String(opt.id)))
+  )
+})
 function optionId(option: OptionItem) {
- return String(option.id ?? option.courseId ?? option.classId ?? option.userId ?? option.value ?? 0);
+  return String(
+    option.id ?? option.courseId ?? option.classId ?? option.userId ?? option.value ?? 0,
+  )
 }
 function toggleAll() {
- if (allSelected.value) {
- emit('update:modelValue', []);
- }
- else {
- emit('update:modelValue', props.options.map(optionId));
- }
+  if (allSelected.value) {
+    emit('update:modelValue', [])
+  } else {
+    emit('update:modelValue', props.options.map(optionId))
+  }
 }
 function toggleOption(option: OptionItem) {
- const id = optionId(option);
- const current = [...props.modelValue];
- const index = current.indexOf(id);
- if (index > -1) {
- current.splice(index, 1);
- }
- else {
- current.push(id);
- }
- emit('update:modelValue', current);
+  const id = optionId(option)
+  const current = [...props.modelValue]
+  const index = current.indexOf(id)
+  if (index > -1) {
+    current.splice(index, 1)
+  } else {
+    current.push(id)
+  }
+  emit('update:modelValue', current)
 }
 const rows = computed(() => {
- const result = [];
- for (let i = 0; i < props.options.length; i += 2) {
- result.push([props.options[i], props.options[i + 1]]);
- }
- return result;
-});
+  const result = []
+  for (let i = 0; i < props.options.length; i += 2) {
+    result.push([props.options[i], props.options[i + 1]])
+  }
+  return result
+})
 </script>
 
 <template>
@@ -78,9 +86,7 @@ const rows = computed(() => {
           </td>
         </tr>
       </table>
-      <div class="multi-select-table__footer">
-        已选择 {{ modelValue.length }} 项
-      </div>
+      <div class="multi-select-table__footer">已选择 {{ modelValue.length }} 项</div>
     </div>
   </div>
 </template>
@@ -136,7 +142,7 @@ const rows = computed(() => {
   gap: 8px;
   cursor: pointer;
 
-  input[type="checkbox"] {
+  input[type='checkbox'] {
     width: 18px;
     height: 18px;
     accent-color: var(--color-primary);

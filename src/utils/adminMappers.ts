@@ -180,10 +180,12 @@ export function normalizeCourseSelectionItem(item: unknown): CourseSelectionItem
     courseName: toOptionalString(pick(item, ['courseName', 'course_name'])),
     courseType: toOptionalNumber(pick(item, ['courseType', 'course_type'])),
     credit: toOptionalNumber(pick(item, ['credit'])),
-    studentUserId: toNumber(pick(item, ['studentId', 'userId', 'user_id'])),
+    studentUserId: toNumber(pick(item, ['userId', 'user_id'])),
     studentName: toOptionalString(pick(item, ['studentName', 'userName', 'name'])),
-    studentId: toOptionalString(pick(item, ['studentNo', 'student_id', 'account'])),
-    studentNo: toOptionalString(pick(item, ['studentNo', 'student_no'])),
+    studentId: toOptionalString(
+      pick(item, ['studentId', 'student_id', 'studentNo', 'student_no', 'account']),
+    ),
+    studentNo: toOptionalString(pick(item, ['studentNo', 'student_no', 'studentId', 'student_id'])),
     classId: toOptionalNumber(pick(item, ['classId', 'class_id'])),
     className: toOptionalString(pick(item, ['className', 'class_name'])),
     semester: toOptionalString(pick(item, ['semester', 'term'])),
@@ -320,6 +322,9 @@ export function normalizeEvaluationResultSummary(item: unknown): EvaluationResul
           ),
         }))
       : [],
+    total: toNumber(pick(item, ['total'])),
+    page: toNumber(pick(item, ['page']), 1),
+    pageSize: toNumber(pick(item, ['pageSize', 'page_size']), 20),
   }
 }
 
@@ -344,6 +349,9 @@ export function normalizeEvaluationTargets(item: unknown): EvaluationTargetsResu
     teacherName: toOptionalString(pick(item, ['teacherName', 'teacher_name'])),
     totalTargetCount: toNumber(pick(item, ['totalTargetCount', 'total_target_count', 'total'])),
     list: Array.isArray(rows) ? rows.map(normalizeEvaluationTargetItem) : [],
+    total: toNumber(pick(item, ['total'])),
+    page: toNumber(pick(item, ['page']), 1),
+    pageSize: toNumber(pick(item, ['pageSize', 'page_size']), 20),
   }
 }
 
@@ -447,6 +455,8 @@ export function normalizeMessagePreviewResult(item: unknown): MessagePreviewResu
   return {
     total: toNumber(pick(item, ['total', 'totalCount'], Array.isArray(rows) ? rows.length : 0)),
     list: Array.isArray(rows) ? rows.map(normalizeMessagePreviewTarget) : [],
+    page: toNumber(pick(item, ['page']), 1),
+    pageSize: toNumber(pick(item, ['pageSize', 'page_size']), 20),
   }
 }
 

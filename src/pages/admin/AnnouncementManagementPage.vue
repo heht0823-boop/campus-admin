@@ -28,16 +28,33 @@
             @blur="loadList(1)"
             @keyup.enter="loadList(1)"
           />
-          <button class="admin-button admin-button--secondary search-btn" type="button" @click="loadList(1)">
+          <button
+            class="admin-button admin-button--secondary search-btn"
+            type="button"
+            @click="loadList(1)"
+          >
             搜索
           </button>
         </div>
+        <select v-model="filters.type" class="admin-select" @change="loadList(1)">
+          <option value="">全部分类</option>
+          <option value="系统公告">系统公告</option>
+          <option value="教务通知">教务通知</option>
+          <option value="校园活动">校园活动</option>
+        </select>
+        <select v-model="filters.status" class="admin-select" @change="loadList(1)">
+          <option value="">全部状态</option>
+          <option value="1">已发布</option>
+          <option value="0">已下架</option>
+        </select>
         <button
           class="admin-button admin-button--secondary"
           type="button"
           @click="
             () => {
               filters.keyword = ''
+              filters.type = ''
+              filters.status = ''
               loadList(1)
             }
           "
@@ -220,6 +237,8 @@ const { list, detail, isLoading, error, total, page, size } = storeToRefs(announ
 
 const filters = reactive({
   keyword: '',
+  type: '',
+  status: '',
 })
 
 const modalOpen = ref(false)
@@ -314,7 +333,13 @@ function resetForm() {
 async function loadList(nextPage = 1) {
   try {
     await announcementsStore.fetchList(
-      { page: nextPage, pageSize: size.value, keyword: filters.keyword || undefined },
+      {
+        page: nextPage,
+        pageSize: size.value,
+        keyword: filters.keyword || undefined,
+        type: filters.type || undefined,
+        status: filters.status === '' ? undefined : Number(filters.status),
+      },
       { force: true },
     )
   } catch (loadError) {

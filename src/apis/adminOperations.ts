@@ -241,15 +241,17 @@ export function getEvaluationTargets(params: {
   semester: string
   classId?: number
   keyword?: string
+  page?: number
+  pageSize?: number
 }) {
   return http.get<EvaluationTargetsResult>('/api/admin/evaluations/targets', {
-    params: compactParams(params),
+    params: compactParams(normalizeListParams(params)),
   })
 }
 
 export function createEvaluationTask(data: EvaluationTaskPayload) {
   return http.post<
-    ActionResult & { createdCount?: number; totalTargetCount?: number },
+    ActionResult & { createdCount?: number; skippedCount?: number; totalTargetCount?: number },
     EvaluationTaskPayload
   >('/api/admin/evaluations/tasks/create', data)
 }
@@ -274,9 +276,12 @@ export function getEvaluationResults(params: EvaluationListParams) {
   })
 }
 
-export function getEvaluationResultSummary(courseId: number, semester?: string) {
+export function getEvaluationResultSummary(
+  courseId: number,
+  params: { semester?: string; page?: number; pageSize?: number } = {},
+) {
   return http.get<EvaluationResultSummary>(`/api/admin/evaluations/results/${courseId}`, {
-    params: compactParams({ semester }),
+    params: compactParams(normalizeListParams(params)),
   })
 }
 
@@ -401,11 +406,13 @@ export function broadcastMessage(data: MessagePayload) {
   return http.post<ActionResult, MessagePayload>('/api/admin/messages/broadcast', data)
 }
 
-export function previewMessageTargets(data: Pick<MessagePayload, 'role' | 'classId' | 'userIds'>) {
-  return http.post<MessagePreviewResult, Pick<MessagePayload, 'role' | 'classId' | 'userIds'>>(
-    '/api/admin/messages/preview-targets',
-    data,
-  )
+export function previewMessageTargets(
+  data: Pick<MessagePayload, 'role' | 'classId' | 'userIds'> & { page?: number; pageSize?: number },
+) {
+  return http.post<
+    MessagePreviewResult,
+    Pick<MessagePayload, 'role' | 'classId' | 'userIds'> & { page?: number; pageSize?: number }
+  >('/api/admin/messages/preview-targets', data)
 }
 
 export function deleteMessage(messageId: number) {

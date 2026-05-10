@@ -4,9 +4,7 @@
       <aside class="login-page__intro">
         <div class="login-page__brand">校园一站式服务</div>
         <h1>University One-Stop</h1>
-        <p>
-          管理端会直接对接真实管理员接口，统一处理用户、班级、课程、公告与统计报表的全流程操作
-        </p>
+        <p>管理端会直接对接真实管理员接口，统一处理用户、班级、课程、公告与统计报表的全流程操作</p>
         <ul>
           <li>仅允许管理员账号访问</li>
           <li>所有页面围绕真实接口字段渲染</li>
@@ -74,7 +72,11 @@ const form = reactive({
   password: '',
 })
 
-const { fieldError, isSubmitting, submit: handleSubmit } = useAdminForm(form, {
+const {
+  fieldError,
+  isSubmitting,
+  submit: handleSubmit,
+} = useAdminForm(form, {
   rules: {
     studentId: [required('学号或工号'), accountId()],
     password: [required('密码')],

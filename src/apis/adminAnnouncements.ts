@@ -22,7 +22,10 @@ export function save(data: AnnouncementPayload) {
 
 /** 更新公告。 */
 export function update(announcementId: number, data: Partial<AnnouncementPayload>) {
-  return http.put<AnnouncementItem, Partial<AnnouncementPayload>>(`/api/admin/announcements/${announcementId}`, data)
+  return http.put<AnnouncementItem, Partial<AnnouncementPayload>>(
+    `/api/admin/announcements/${announcementId}`,
+    data,
+  )
 }
 
 /** 获取公告详情。 */

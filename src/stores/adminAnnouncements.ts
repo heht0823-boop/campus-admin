@@ -14,6 +14,8 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
   const page = ref(1)
   const size = ref(20)
   const lastKeyword = ref('')
+  const lastType = ref('')
+  const lastStatus = ref<number | undefined>(undefined)
 
   function normalizeItem(item: unknown) {
     const normalizedItem = normalizeAnnouncementItem(item)
@@ -25,12 +27,25 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
     }
   }
 
-  async function fetchList(params: Partial<AnnouncementListParams> = {}, options: { force?: boolean } = {}) {
+  async function fetchList(
+    params: Partial<AnnouncementListParams> = {},
+    options: { force?: boolean } = {},
+  ) {
     const nextPage = params.page ?? page.value
     const nextPageSize = params.pageSize ?? size.value
     const nextKeyword = params.keyword ?? lastKeyword.value
+    const nextType = params.type ?? lastType.value
+    const nextStatus = params.status ?? lastStatus.value
 
-    if (!options.force && list.value.length > 0 && nextPage === page.value && nextPageSize === size.value && nextKeyword === lastKeyword.value) {
+    if (
+      !options.force &&
+      list.value.length > 0 &&
+      nextPage === page.value &&
+      nextPageSize === size.value &&
+      nextKeyword === lastKeyword.value &&
+      nextType === lastType.value &&
+      nextStatus === lastStatus.value
+    ) {
       return list.value
     }
 
@@ -39,7 +54,13 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
 
     try {
       const result = normalizePagination(
-        await announcementApi.getList({ page: nextPage, pageSize: nextPageSize, keyword: nextKeyword }),
+        await announcementApi.getList({
+          page: nextPage,
+          pageSize: nextPageSize,
+          keyword: nextKeyword,
+          type: nextType || undefined,
+          status: nextStatus,
+        }),
         normalizeItem,
         nextPage,
         nextPageSize,
@@ -49,6 +70,8 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
       page.value = result.page
       size.value = result.pageSize
       lastKeyword.value = nextKeyword ?? ''
+      lastType.value = nextType ?? ''
+      lastStatus.value = nextStatus
       return list.value
     } catch (err) {
       error.value = err
@@ -85,7 +108,16 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
       if (!item.id) {
         throw new Error('公告未发布成功，请确认后端数据')
       }
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      await fetchList(
+        {
+          page: 1,
+          pageSize: size.value,
+          keyword: lastKeyword.value,
+          type: lastType.value || undefined,
+          status: lastStatus.value,
+        },
+        { force: true },
+      )
       return item
     } catch (err) {
       error.value = err
@@ -96,7 +128,16 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
   async function updateItem(announcementId: number, payload: Partial<AnnouncementPayload>) {
     try {
       const result = await announcementApi.update(announcementId, payload)
-      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      await fetchList(
+        {
+          page: page.value,
+          pageSize: size.value,
+          keyword: lastKeyword.value,
+          type: lastType.value || undefined,
+          status: lastStatus.value,
+        },
+        { force: true },
+      )
       return normalizeItem(result)
     } catch (err) {
       error.value = err
@@ -107,7 +148,16 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
   async function deleteItem(announcementId: number) {
     try {
       const result = await announcementApi.deleteItem(announcementId)
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value }, { force: true })
+      await fetchList(
+        {
+          page: 1,
+          pageSize: size.value,
+          keyword: lastKeyword.value,
+          type: lastType.value || undefined,
+          status: lastStatus.value,
+        },
+        { force: true },
+      )
       return normalizeActionResult(result, '公告已下架')
     } catch (err) {
       error.value = err
@@ -115,5 +165,18 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
     }
   }
 
-  return { list, detail, isLoading, error, total, page, size, fetchList, fetchDetail, saveItem, updateItem, deleteItem }
+  return {
+    list,
+    detail,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    fetchList,
+    fetchDetail,
+    saveItem,
+    updateItem,
+    deleteItem,
+  }
 })

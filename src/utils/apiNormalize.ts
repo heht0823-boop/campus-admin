@@ -1,4 +1,4 @@
-import type { PaginatedResult, QueryValue } from '@/types/common'
+import type { PaginatedResult } from '@/types/common'
 
 export type ApiRecord = Record<string, unknown>
 
@@ -60,7 +60,9 @@ export function normalizeStatus(value: unknown, fallback = 1) {
       return 1
     }
 
-    if (['disabled', 'inactive', 'deleted', 'offline', 'invalid', '0', 'false'].includes(normalized)) {
+    if (
+      ['disabled', 'inactive', 'deleted', 'offline', 'invalid', '0', 'false'].includes(normalized)
+    ) {
       return 0
     }
   }
@@ -68,14 +70,8 @@ export function normalizeStatus(value: unknown, fallback = 1) {
   return toNumber(value, fallback)
 }
 
-export function normalizeListParams<T extends { page: number; pageSize: number }>(
-  params: T,
-): Omit<T, 'pageSize'> & { size: number; pageSize: number } {
-  return {
-    ...params,
-    size: params.pageSize,
-    pageSize: params.pageSize,
-  }
+export function normalizeListParams<T extends { page?: number; pageSize?: number }>(params: T): T {
+  return params
 }
 
 export function normalizePagination<T>(
@@ -84,13 +80,23 @@ export function normalizePagination<T>(
   fallbackPage: number,
   fallbackSize: number,
 ): PaginatedResult<T> {
-  const rows = pick<unknown[]>(payload, ['list', 'records', 'rows', 'items', 'content', 'data'], [])
-  const page = toNumber(pick(payload, ['page', 'current', 'currentPage', 'pageNum'], fallbackPage), fallbackPage)
-  const pageSize = toNumber(pick(payload, ['pageSize', 'size', 'limit'], fallbackSize), fallbackSize)
+  const rows = Array.isArray(payload)
+    ? payload
+    : pick<unknown[]>(payload, ['list', 'records', 'rows', 'items', 'content', 'data'], [])
+  const page = toNumber(
+    pick(payload, ['page', 'current', 'currentPage', 'pageNum'], fallbackPage),
+    fallbackPage,
+  )
+  const pageSize = toNumber(
+    pick(payload, ['pageSize', 'size', 'limit'], fallbackSize),
+    fallbackSize,
+  )
 
   return {
     list: Array.isArray(rows) ? rows.map(normalizeItem) : [],
-    total: toNumber(pick(payload, ['total', 'totalCount', 'count'], Array.isArray(rows) ? rows.length : 0)),
+    total: toNumber(
+      pick(payload, ['total', 'totalCount', 'count'], Array.isArray(rows) ? rows.length : 0),
+    ),
     page,
     pageSize,
   }
@@ -103,8 +109,10 @@ export function normalizeActionMessage(payload: unknown, fallback: string) {
   }
 }
 
-export function compactParams(params: Record<string, QueryValue>) {
+export function compactParams<T extends object>(params: T) {
   return Object.fromEntries(
-    Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== ''),
+    Object.entries(params).filter(
+      ([, value]) => value !== undefined && value !== null && value !== '',
+    ),
   )
 }

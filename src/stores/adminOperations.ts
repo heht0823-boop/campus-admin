@@ -392,9 +392,18 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     return result
   }
 
-  async function fetchEvaluationSummary(courseId: number, semester?: string) {
+  async function fetchEvaluationSummary(
+    courseId: number,
+    params: { semester?: string; page?: number; pageSize?: number } = {},
+  ) {
+    const nextPage = params.page ?? 1
+    const nextSize = params.pageSize ?? 20
     evaluationSummary.value = normalizeEvaluationResultSummary(
-      await operationsApi.getEvaluationResultSummary(courseId, semester),
+      await operationsApi.getEvaluationResultSummary(courseId, {
+        semester: params.semester,
+        page: nextPage,
+        pageSize: nextSize,
+      }),
     )
     return evaluationSummary.value
   }
@@ -404,9 +413,13 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
     semester: string
     classId?: number
     keyword?: string
+    page?: number
+    pageSize?: number
   }) {
+    const nextPage = payload.page ?? 1
+    const nextSize = payload.pageSize ?? 20
     evaluationTargets.value = normalizeEvaluationTargets(
-      await operationsApi.getEvaluationTargets(payload),
+      await operationsApi.getEvaluationTargets({ ...payload, page: nextPage, pageSize: nextSize }),
     )
     return evaluationTargets.value
   }
@@ -570,7 +583,10 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   }
 
   async function previewMessageTargets(
-    payload: Pick<MessagePayload, 'role' | 'classId' | 'userIds'>,
+    payload: Pick<MessagePayload, 'role' | 'classId' | 'userIds'> & {
+      page?: number
+      pageSize?: number
+    },
   ) {
     messagePreview.value = normalizeMessagePreviewResult(
       await operationsApi.previewMessageTargets(payload),

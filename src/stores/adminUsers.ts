@@ -166,7 +166,9 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
 
   async function resetPassword(userId: number) {
     try {
-      return normalizeResetPasswordResult(await userApi.resetPassword(userId)) as ResetPasswordResult
+      return normalizeResetPasswordResult(
+        await userApi.resetPassword(userId),
+      ) as ResetPasswordResult
     } catch (err) {
       error.value = err
       throw err

@@ -465,6 +465,9 @@ export interface EvaluationTargetsResult {
   teacherName?: string
   totalTargetCount: number
   list: EvaluationTargetItem[]
+  total: number
+  page: number
+  pageSize: number
 }
 
 export interface EvaluationResultSummary {
@@ -483,6 +486,9 @@ export interface EvaluationResultSummary {
     content?: string
     createTime?: string
   }>
+  total: number
+  page: number
+  pageSize: number
 }
 
 export interface FeedbackItem {
@@ -612,6 +618,8 @@ export interface MessagePreviewTarget {
 export interface MessagePreviewResult {
   total: number
   list: MessagePreviewTarget[]
+  page: number
+  pageSize: number
 }
 
 export interface OptionItem {
@@ -702,6 +710,8 @@ export interface AnnouncementListParams {
   page: number
   pageSize: number
   keyword?: string
+  type?: string
+  status?: number
 }
 
 export type AnnouncementListResult = PaginatedResult<AnnouncementItem>

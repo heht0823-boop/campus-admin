@@ -649,7 +649,12 @@ import { computed, defineComponent, h, onMounted, reactive, ref, watch } from 'v
 import { storeToRefs } from 'pinia'
 import BaseModal from '@/components/common/BaseModal.vue'
 import BatchConfigModal from '@/components/common/BatchConfigModal.vue'
-import type { ExamBatchRow, TimetableBatchRow } from '@/components/common/BatchConfigModal.vue'
+import type {
+  ExamBatchRow,
+  ExamDefaultConfig,
+  TimetableBatchRow,
+  TimetableDefaultConfig,
+} from '@/components/common/BatchConfigModal.vue'
 import DataState from '@/components/common/DataState.vue'
 import DetailGrid from '@/components/common/DetailGrid.vue'
 import MetricCard from '@/components/common/MetricCard.vue'
@@ -842,14 +847,14 @@ const batchProgressPercent = ref(0)
 const batchFailures = ref<Array<{ className: string; reason: string }>>([])
 const batchSuccesses = ref<Array<{ className: string }>>([])
 
-const batchDefaultConfig = computed(() => {
+const batchDefaultConfig = computed<TimetableDefaultConfig | ExamDefaultConfig>(() => {
   if (batchMode.value === 'timetable') {
     return {
       weekStart: timetableForm.weekStart,
       weekEnd: timetableForm.weekEnd,
       weekday: timetableForm.weekday,
       section: timetableForm.section,
-      location: timetableForm.location,
+      location: timetableForm.location || '',
     }
   }
   return {
@@ -1483,6 +1488,8 @@ function openCreateModal() {
   examClassIds.value = []
   evaluationClassIds.value = []
   evaluationStudentIds.value = []
+  evaluationForm.courseId = 0
+  evaluationForm.semester = ''
   modalOpen.value = true
 }
 

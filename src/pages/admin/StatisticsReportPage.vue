@@ -113,14 +113,11 @@
                 </div>
               </div>
             </div>
-            <div
-              v-if="classStats?.total && classStats?.total > CLASS_PAGE_SIZE"
-              class="pagination-wrapper"
-            >
+            <div class="pagination-wrapper">
               <TablePagination
                 :total="classStats?.total ?? 0"
                 :page="classPage"
-                :pageSize="CLASS_PAGE_SIZE"
+                :page-size="CLASS_PAGE_SIZE"
                 @change="handleClassPageChange"
               />
             </div>
@@ -151,14 +148,11 @@
                 <span class="subtle">占用率 {{ formatPercent(Number(item.enrollmentRate)) }}</span>
               </div>
             </div>
-            <div
-              v-if="course?.total && course?.total > COURSE_PAGE_SIZE"
-              class="pagination-wrapper"
-            >
+            <div class="pagination-wrapper">
               <TablePagination
                 :total="course?.total ?? 0"
                 :page="coursePage"
-                :pageSize="COURSE_PAGE_SIZE"
+                :page-size="COURSE_PAGE_SIZE"
                 @change="handleCoursePageChange"
               />
             </div>

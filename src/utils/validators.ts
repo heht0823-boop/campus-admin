@@ -24,8 +24,7 @@ export function required(label: string): Validator {
 }
 
 export function accountId(label = '学号或工号'): Validator<string | undefined> {
-  return (value) =>
-    accountPattern.test(String(value ?? '').trim()) || `${label}格式不正确`
+  return (value) => accountPattern.test(String(value ?? '').trim()) || `${label}格式不正确`
 }
 
 export function mobile(label = '手机号'): Validator<string | undefined> {
@@ -63,7 +62,10 @@ export function positiveNumber(label: string): Validator<number | string | null 
   }
 }
 
-export function minNumber(label: string, min: number): Validator<number | string | null | undefined> {
+export function minNumber(
+  label: string,
+  min: number,
+): Validator<number | string | null | undefined> {
   return (value) => {
     if (value == null || value === '') {
       return true

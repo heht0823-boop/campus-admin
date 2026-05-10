@@ -17,7 +17,9 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
   const lastKeyword = ref('')
   const lastType = ref<number | undefined>(undefined)
 
-  const colleges = computed(() => [...new Set(list.value.map((item) => item.college).filter(Boolean))])
+  const colleges = computed(() => [
+    ...new Set(list.value.map((item) => item.college).filter(Boolean)),
+  ])
 
   function normalizeItem(item: unknown) {
     const normalizedItem = normalizeCourseItem(item)
@@ -26,20 +28,36 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
       ...normalizedItem,
       typeLabel: courseTypeLabelMap[normalizedItem.type] ?? '未知',
       occupancyRate:
-        normalizedItem.maxStudent && normalizedItem.currentCount != null && normalizedItem.maxStudent > 0
+        normalizedItem.maxStudent &&
+        normalizedItem.currentCount != null &&
+        normalizedItem.maxStudent > 0
           ? Math.min(100, (normalizedItem.currentCount / normalizedItem.maxStudent) * 100)
           : 0,
-      tagList: normalizedItem.tags?.split(',').map((tag) => tag.trim()).filter(Boolean) ?? [],
+      tagList:
+        normalizedItem.tags
+          ?.split(',')
+          .map((tag) => tag.trim())
+          .filter(Boolean) ?? [],
     }
   }
 
-  async function fetchList(params: Partial<CourseListParams> = {}, options: { force?: boolean } = {}) {
+  async function fetchList(
+    params: Partial<CourseListParams> = {},
+    options: { force?: boolean } = {},
+  ) {
     const nextPage = params.page ?? page.value
     const nextPageSize = params.pageSize ?? size.value
     const nextKeyword = params.keyword ?? lastKeyword.value
     const nextType = params.type ?? lastType.value
 
-    if (!options.force && list.value.length > 0 && nextPage === page.value && nextPageSize === size.value && nextKeyword === lastKeyword.value && nextType === lastType.value) {
+    if (
+      !options.force &&
+      list.value.length > 0 &&
+      nextPage === page.value &&
+      nextPageSize === size.value &&
+      nextKeyword === lastKeyword.value &&
+      nextType === lastType.value
+    ) {
       return list.value
     }
 
@@ -100,7 +118,10 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
       if (!item.id) {
         throw new Error('课程未创建成功，请确认后端数据')
       }
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
+      await fetchList(
+        { page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value },
+        { force: true },
+      )
       return item
     } catch (err) {
       error.value = err
@@ -111,7 +132,15 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
   async function updateItem(courseId: number, payload: Partial<CoursePayload>) {
     try {
       const result = await courseApi.update(courseId, payload)
-      await fetchList({ page: page.value, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
+      await fetchList(
+        {
+          page: page.value,
+          pageSize: size.value,
+          keyword: lastKeyword.value,
+          type: lastType.value,
+        },
+        { force: true },
+      )
       return normalizeItem(result)
     } catch (err) {
       error.value = err
@@ -122,7 +151,10 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
   async function deleteItem(courseId: number) {
     try {
       const result = await courseApi.deleteItem(courseId)
-      await fetchList({ page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value }, { force: true })
+      await fetchList(
+        { page: 1, pageSize: size.value, keyword: lastKeyword.value, type: lastType.value },
+        { force: true },
+      )
       return normalizeActionResult(result, '删除课程成功')
     } catch (err) {
       error.value = err
@@ -130,5 +162,19 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
     }
   }
 
-  return { list, detail, isLoading, error, total, page, size, colleges, fetchList, fetchDetail, saveItem, updateItem, deleteItem }
+  return {
+    list,
+    detail,
+    isLoading,
+    error,
+    total,
+    page,
+    size,
+    colleges,
+    fetchList,
+    fetchDetail,
+    saveItem,
+    updateItem,
+    deleteItem,
+  }
 })

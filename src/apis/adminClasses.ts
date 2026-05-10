@@ -1,5 +1,12 @@
 import http from '@/utils/request'
-import type { ActionResult, ClassItem, ClassListParams, ClassListResult, ClassPayload, ResetInviteCodeResult } from '@/types/admin'
+import type {
+  ActionResult,
+  ClassItem,
+  ClassListParams,
+  ClassListResult,
+  ClassPayload,
+  ResetInviteCodeResult,
+} from '@/types/admin'
 import { compactParams, normalizeListParams } from '@/utils/apiNormalize'
 
 function appendIfPresent(formData: FormData, key: string, value: unknown) {

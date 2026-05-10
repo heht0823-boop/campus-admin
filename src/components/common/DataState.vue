@@ -27,7 +27,9 @@ defineEmits<{
   <div v-else-if="error" class="page-error">
     {{ errorText ?? '数据加载失败' }}
     <div class="data-state__action">
-      <button class="admin-button admin-button--primary" type="button" @click="$emit('retry')">重试</button>
+      <button class="admin-button admin-button--primary" type="button" @click="$emit('retry')">
+        重试
+      </button>
     </div>
   </div>
   <div v-else-if="empty" class="page-empty">

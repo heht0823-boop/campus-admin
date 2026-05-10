@@ -8,7 +8,12 @@ const { messages } = storeToRefs(uiStore)
 
 <template>
   <div class="toast-stack">
-    <div v-for="message in messages" :key="message.id" class="toast-stack__item" :class="`toast-stack__item--${message.tone}`">
+    <div
+      v-for="message in messages"
+      :key="message.id"
+      class="toast-stack__item"
+      :class="`toast-stack__item--${message.tone}`"
+    >
       {{ message.text }}
     </div>
   </div>
