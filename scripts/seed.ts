@@ -15,10 +15,13 @@
 import axios, { type AxiosInstance } from 'axios'
 import { faker } from '@faker-js/faker'
 import FormData from 'form-data'
+import https from 'node:https'
 
-const API_BASE = process.env.API_BASE ?? 'http://localhost:3000'
+const API_BASE = process.env.API_BASE ?? 'https://localhost:3000'
 const ADMIN_ACCOUNT = 'ht20260506'
 const ADMIN_PASS = '135799510Ht.'
+
+const httpsAgent = new https.Agent({ rejectUnauthorized: false })
 
 let http: AxiosInstance
 
@@ -77,6 +80,20 @@ function safeInt(min: number, max: number): number {
 
 async function delay(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
+}
+
+function enrichContentWithImages(content: string): string {
+  const imgCount = faker.number.int({ min: 1, max: 2 })
+  let html = content
+  for (let i = 0; i < imgCount; i++) {
+    const imgSeed = faker.string.alphanumeric(6)
+    const width = faker.number.int({ min: 700, max: 900 })
+    const height = faker.number.int({ min: 350, max: 500 })
+    const imgUrl = `https://picsum.photos/seed/${imgSeed}/${width}/${height}`
+    const caption = faker.helpers.arrayElement(['▲ 配图', '▲ 示意图', '▲ 相关图片'])
+    html += `\n<p style="text-align:center"><img src="${imgUrl}" alt="${caption}" style="max-width:100%;border-radius:8px;margin:16px 0" /><br/><em style="color:#999">${caption}</em></p>`
+  }
+  return html
 }
 
 /* ==================== 中文数据生成 ==================== */
@@ -378,10 +395,21 @@ interface Teacher {
   name: string
   college: string
   title: string
+  studentId: string
+  defaultPassword: string
+}
+
+interface Student {
+  id: number
+  name: string
+  college: string
+  major: string
+  studentId: string
+  defaultPassword: string
 }
 
 const teachers: Teacher[] = []
-const studentIds: number[] = []
+const students: Student[] = []
 const classIds: number[] = []
 const courseIds: number[] = []
 const courseIdMap: Record<string, number> = {}
@@ -390,15 +418,22 @@ const courseIdMap: Record<string, number> = {}
 
 async function login() {
   log('🔑', '管理员登录中...')
-  const res = await axios.post(`${API_BASE}/api/auth/login`, {
-    studentId: ADMIN_ACCOUNT,
-    password: ADMIN_PASS,
-  })
+  const res = await axios.post(
+    `${API_BASE}/api/auth/login`,
+    {
+      studentId: ADMIN_ACCOUNT,
+      password: ADMIN_PASS,
+    },
+    {
+      httpsAgent,
+    },
+  )
   const t = res.data?.data?.token ?? res.data?.token
   if (!t) throw new Error('登录失败，请确认后端服务已启动')
   http = axios.create({
     baseURL: API_BASE,
     timeout: 30000,
+    httpsAgent,
     headers: { Authorization: `Bearer ${t}` },
   })
   log('✅', `登录成功 (${ADMIN_ACCOUNT})`)
@@ -429,13 +464,20 @@ async function createTeachers() {
           college,
           major,
           phone: randomPhone(),
-          email: `${name}@${SEED_TS}.campus.edu.cn`,
+          email: `t${i + 1}_${name}@${SEED_TS}.campus.edu.cn`,
           title,
           teachMajor,
           office,
         },
       )
-      teachers.push({ id: result.id, name, college, title })
+      teachers.push({
+        id: result.id,
+        name,
+        college,
+        title,
+        studentId: result.studentId,
+        defaultPassword: result.defaultPassword,
+      })
       progress(i + 1, count, '创建老师')
     } catch (err) {
       log('❌', `老师 "${name}" 创建失败: ${err instanceof Error ? err.message : err}`)
@@ -467,17 +509,24 @@ async function createStudents() {
           college,
           major,
           phone: randomPhone(),
-          email: `${name}@${SEED_TS}.stu.campus.edu.cn`,
+          email: `s${i + 1}_${name}@${SEED_TS}.stu.campus.edu.cn`,
         },
       )
-      studentIds.push(result.id)
+      students.push({
+        id: result.id,
+        name,
+        college,
+        major,
+        studentId: result.studentId,
+        defaultPassword: result.defaultPassword,
+      })
       progress(i + 1, count, '创建学生')
     } catch (err) {
       log('❌', `学生 "${name}" 创建失败: ${err instanceof Error ? err.message : err}`)
     }
     await delay(20)
   }
-  log('✅', `学生创建完成: ${studentIds.length} 人`)
+  log('✅', `学生创建完成: ${students.length} 人`)
 }
 
 /* ==================== 3. 创建班级 ==================== */
@@ -495,14 +544,17 @@ async function createClasses() {
     const num = (i % 5) + 1
 
     try {
+      const className = `${college.slice(0, 4)}${prefix}${num}班${SEED_TS}`
       const fd = new FormData()
-      fd.append('name', `${college.slice(0, 4)}${prefix}${num}班${SEED_TS}`)
+      fd.append('name', className)
       fd.append('major', major)
       fd.append('semester', SEMESTER)
       fd.append('college', college)
       fd.append('teacherUserId', String(teacher.id))
       fd.append('useLimit', String(safeInt(35, 55)))
       fd.append('expireTime', new Date('2026-09-15').toISOString())
+
+      fd.append('avatar', faker.image.urlPicsumPhotos({ width: 200, height: 200 }))
 
       const res = await http.post('/api/admin/classes/create', fd, {
         headers: fd.getHeaders(),
@@ -528,6 +580,33 @@ async function createClasses() {
     await delay(30)
   }
   log('✅', `班级创建完成: ${classIds.length} 个`)
+}
+
+/* ==================== 3.5 分配学生到班级 ==================== */
+
+async function assignStudentsToClasses() {
+  log('📝', '分配学生到班级...')
+  if (students.length === 0 || classIds.length === 0) {
+    log('⚠️', '学生或班级为空，跳过')
+    return
+  }
+
+  let ok = 0
+  for (let i = 0; i < students.length; i++) {
+    const classId = classIds[i % classIds.length]
+    try {
+      await api('put', `/api/admin/users/${students[i].id}`, { classId })
+      ok++
+    } catch (err) {
+      log(
+        '⚠️',
+        `学生 "${students[i].name}" 分配班级失败: ${err instanceof Error ? err.message : err}`,
+      )
+    }
+    progress(i + 1, students.length, '分配班级')
+    await delay(15)
+  }
+  log('✅', `班级分配完成: ${ok}/${students.length}`)
 }
 
 /* ==================== 4. 创建课程 ==================== */
@@ -692,20 +771,20 @@ async function createExams() {
 
 async function createSelections() {
   log('📝', '创建选课记录...')
-  if (courseIds.length === 0 || studentIds.length === 0) {
+  if (courseIds.length === 0 || students.length === 0) {
     log('⚠️', '课程或学生为空，跳过')
     return
   }
 
   let ok = 0
   let done = 0
-  for (const studentId of studentIds) {
+  for (const student of students) {
     const selected = safeRandom(courseIds, safeInt(4, Math.min(8, courseIds.length)))
     for (const courseId of selected) {
       try {
         await api('post', '/api/admin/course-selections/create', {
           courseId,
-          userId: studentId,
+          userId: student.id,
           semester: SEMESTER,
         })
         ok++
@@ -714,7 +793,7 @@ async function createSelections() {
       }
     }
     done++
-    progress(done, studentIds.length, '创建选课')
+    progress(done, students.length, '创建选课')
     await delay(10)
   }
   log('✅', `选课完成: ${ok} 条`)
@@ -724,7 +803,7 @@ async function createSelections() {
 
 async function createScores() {
   log('📝', '录入成绩...')
-  if (courseIds.length === 0 || studentIds.length === 0) {
+  if (courseIds.length === 0 || students.length === 0) {
     log('⚠️', '课程或学生为空，跳过')
     return
   }
@@ -742,13 +821,14 @@ async function createScores() {
     '注意基础知识巩固',
   ]
 
-  for (const studentId of studentIds) {
+  for (const student of students) {
     const selected = safeRandom(courseIds, safeInt(3, Math.min(6, courseIds.length)))
     for (const courseId of selected) {
       try {
         const s = faker.number.float({ min: 45, max: 98, fractionDigits: 1 })
         const usual = faker.number.float({ min: 50, max: 98, fractionDigits: 1 })
         const final = faker.number.float({ min: 40, max: 98, fractionDigits: 1 })
+        const mid = faker.number.float({ min: 40, max: 98, fractionDigits: 1 })
         let gpa = 0
         if (s >= 90) gpa = 4.0
         else if (s >= 85) gpa = 3.7
@@ -759,14 +839,18 @@ async function createScores() {
         else if (s >= 60) gpa = 2.0
 
         await api('post', '/api/admin/scores/create', {
-          userId: studentId,
+          userId: student.id,
           courseId,
           semester: SEMESTER,
           score: s,
           gpa,
           credit: faker.helpers.arrayElement([2, 3, 4, 5]),
           usualScore: usual,
+          midScore: mid,
           finalScore: final,
+          usualWeight: 0.3,
+          midWeight: 0.2,
+          finalWeight: 0.5,
           teacherComment: faker.helpers.arrayElement(comments),
         })
         ok++
@@ -775,7 +859,7 @@ async function createScores() {
       }
     }
     done++
-    progress(done, studentIds.length, '录入成绩')
+    progress(done, students.length, '录入成绩')
     await delay(10)
   }
   log('✅', `成绩完成: ${ok} 条`)
@@ -815,7 +899,7 @@ async function createEvaluations() {
 
 async function createMessages() {
   log('📝', '发送系统消息...')
-  if (studentIds.length === 0) {
+  if (students.length === 0) {
     log('⚠️', '学生为空，跳过')
     return
   }
@@ -876,7 +960,10 @@ async function createMessages() {
   let done = 0
   for (const msg of msgs) {
     try {
-      const recipients = safeRandom(studentIds, safeInt(8, 30))
+      const recipients = safeRandom(
+        students.map((s) => s.id),
+        safeInt(8, 30),
+      )
       await api('post', '/api/admin/messages/broadcast', {
         userIds: recipients,
         type: 1,
@@ -893,20 +980,181 @@ async function createMessages() {
   log('✅', '系统消息发送完成')
 }
 
+/* ==================== 11. 发布成绩 ==================== */
+
+async function publishScores() {
+  log('📝', '发布成绩...')
+  try {
+    await api('post', '/api/admin/scores/publish')
+    log('✅', '成绩发布完成')
+  } catch (err) {
+    log('⚠️', `成绩发布失败: ${err instanceof Error ? err.message : err}`)
+  }
+}
+
+/* ==================== 12. 创建公告 ==================== */
+
+async function createAnnouncements() {
+  log('📝', '创建公告...')
+
+  const announcements = [
+    {
+      type: 'notice',
+      title: '2025-2026学年第二学期期末考试安排通知',
+      content:
+        '根据学校教学工作安排，2025-2026学年第二学期期末考试将于2026年6月15日至7月10日进行。请各学院做好考试组织工作，各位同学认真复习备考。考试安排已在教务系统中发布，请登录查看个人考试时间及考场信息。严格遵守考试纪律，诚信应考。',
+      publisher: '教务处',
+    },
+    {
+      type: 'news',
+      title: '我校在2026年全国大学生计算机设计大赛中荣获佳绩',
+      content:
+        '近日，2026年（第19届）全国大学生计算机设计大赛总决赛圆满落幕。我校代表队凭借出色的创新能力和扎实的专业功底，斩获国家级一等奖2项、二等奖5项、三等奖8项，获奖总数创历史新高。特此向获奖同学及指导教师表示热烈祝贺！',
+      publisher: '教务处',
+    },
+    {
+      type: 'policy',
+      title: '关于修订《校园管理实施办法》的通知',
+      content:
+        '为进一步规范校园管理秩序，优化育人环境，经校长办公会议研究决定，对《校园管理实施办法》进行修订。修订内容主要涉及宿舍管理、校园交通、公共设施使用等方面。新办法自2026年9月1日起施行，原办法同时废止。请各部门、各学院组织师生学习。',
+      publisher: '学生工作处',
+    },
+    {
+      type: 'notice',
+      title: '2026年秋季学期选课通知',
+      content:
+        '2026年秋季学期选课工作即将开始，选课系统将于2026年7月5日上午10:00开放。请各位同学提前了解专业培养方案和课程信息，合理规划学习计划。选课分为三轮：第一轮为专业必修课选课（7月5日-7日），第二轮为公共选修课选课（7月8日-10日），第三轮为补退选（7月11日-13日）。',
+      publisher: '教务处',
+    },
+    {
+      type: 'news',
+      title: '关于校园招聘会的通知',
+      content:
+        '为促进2026届毕业生高质量就业，学校定于2026年5月20日在体育馆举办春季校园招聘会。本次招聘会邀请到华为、腾讯、阿里巴巴、百度等知名企业及多家优质用人单位参会，提供岗位3000余个。请2026届毕业生携带简历积极参加，也欢迎其他年级同学前往观摩学习。',
+      publisher: '就业指导中心',
+    },
+    {
+      type: 'policy',
+      title: '关于进一步加强学术道德建设的意见',
+      content:
+        '为维护学术尊严，规范学术行为，营造风清气正的学术环境，现就进一步加强学术道德建设提出以下意见：一、完善学术规范教育体系；二、建立健全学术诚信档案；三、严格落实学术不端行为查处机制。望全体师生自觉遵守学术规范，坚守学术诚信底线。',
+      publisher: '科研处',
+    },
+    {
+      type: 'notice',
+      title: '2026年暑期学生宿舍维修通知',
+      content:
+        '学校计划于2026年7月15日至8月25日对学生宿舍进行集中维修，维修范围包括墙面翻新、水电设施检修、门窗维修等。请住宿学生在离校前将个人物品妥善整理存放，贵重物品请随身携带。具体维修楼栋安排请关注各宿舍楼公告栏通知。',
+      publisher: '后勤管理处',
+    },
+    {
+      type: 'news',
+      title: '关于表彰2025-2026学年优秀教师的决定',
+      content:
+        '根据《教师教学工作考核与评优办法》，经各学院推荐、教务处审核、校长办公会议审定，决定授予张建国等15位教师"教学名师"称号，授予李明等32位教师"优秀教师"称号。希望受表彰的教师珍惜荣誉、再接再厉，全校教师以先进为榜样，不断提高教学质量。',
+      publisher: '教务处',
+    },
+    {
+      type: 'notice',
+      title: '2026年大学生创新创业训练计划项目申报通知',
+      content:
+        '2026年大学生创新创业训练计划项目申报工作现已启动。项目分为创新训练项目、创业训练项目和创业实践项目三类。申报对象为全日制在校本科生，鼓励跨学科、跨专业组队申报。请有意申报的同学于6月15日前通过大学生创新创业管理系统提交申报材料。',
+      publisher: '创新创业学院',
+    },
+    {
+      type: 'policy',
+      title: '关于2026年助学金评定工作的通知',
+      content:
+        '根据国家和学校关于学生资助工作的相关文件精神，现开展2026年助学金评定工作。评定对象为家庭经济困难的全日制在校本科生，评定等次分为一等、二等、三等。请符合条件的同学于6月10日前通过学生资助管理系统提交申请，各学院于6月20日前完成初审并报送学工处。',
+      publisher: '学生工作处',
+    },
+  ]
+
+  let done = 0
+  for (const ann of announcements) {
+    try {
+      await api('post', '/api/admin/announcements/create', {
+        type: ann.type,
+        title: ann.title,
+        content: enrichContentWithImages(ann.content),
+        publisher: ann.publisher,
+      })
+    } catch (err) {
+      log(
+        '⚠️',
+        `公告 "${ann.title.slice(0, 20)}..." 创建失败: ${err instanceof Error ? err.message : err}`,
+      )
+    }
+    done++
+    progress(done, announcements.length, '创建公告')
+    await delay(30)
+  }
+  log('✅', '公告创建完成')
+}
+
 /* ==================== 报告 ==================== */
 
 function report() {
-  console.log('\n' + '═'.repeat(54))
+  console.log('\n' + '═'.repeat(70))
   console.log('  📊  数据填充完成统计')
-  console.log('═'.repeat(54))
+  console.log('═'.repeat(70))
   console.log(`  👩‍🏫  老师: ${teachers.length} 人`)
-  console.log(`  🧑‍🎓  学生: ${studentIds.length} 人`)
+  console.log(`  🧑‍🎓  学生: ${students.length} 人`)
   console.log(`  🏫  班级: ${classIds.length} 个`)
   console.log(`  📚  课程: ${courseIds.length} 门`)
-  console.log('═'.repeat(54))
+  console.log(`  📢  公告: 10 条`)
+  console.log('═'.repeat(70))
   console.log('  ℹ️  学号/工号、密码、邀请码、校园卡均由后端自动生成')
   console.log('  ℹ️  校园卡在创建用户时已自动开通，无需手动创建')
-  console.log('═'.repeat(54))
+  console.log('═'.repeat(70))
+
+  console.log('\n' + '═'.repeat(70))
+  console.log('  🔑  管理员账号')
+  console.log('═'.repeat(70))
+  console.log(`  账号: ${ADMIN_ACCOUNT}`)
+  console.log(`  密码: ${ADMIN_PASS}`)
+
+  console.log('\n' + '═'.repeat(70))
+  console.log('  👩‍🏫  老师账号 (角色: 2)')
+  console.log('═'.repeat(70))
+  console.log('  序号  姓名         工号             密码           学院')
+  console.log('  ' + '─'.repeat(62))
+  for (let i = 0; i < teachers.length; i++) {
+    const t = teachers[i]
+    const namePad =
+      t.name.length === 2 ? t.name + '　　' : t.name.length === 3 ? t.name + '　' : t.name
+    console.log(
+      `  ${String(i + 1).padStart(2)}    ${namePad}  ${t.studentId}    ${t.defaultPassword}    ${t.college.slice(0, 12)}`,
+    )
+  }
+
+  console.log('\n' + '═'.repeat(70))
+  console.log('  🧑‍🎓  学生账号 (角色: 1)')
+  console.log('═'.repeat(70))
+  console.log('  序号  姓名         学号             密码           班级ID')
+  console.log('  ' + '─'.repeat(62))
+  for (let i = 0; i < students.length; i++) {
+    const s = students[i]
+    const namePad =
+      s.name.length === 2 ? s.name + '　　' : s.name.length === 3 ? s.name + '　' : s.name
+    const cid = classIds[i % classIds.length] ?? 'N/A'
+    console.log(
+      `  ${String(i + 1).padStart(2)}    ${namePad}  ${s.studentId}    ${s.defaultPassword}    ${cid}`,
+    )
+  }
+
+  console.log('\n' + '═'.repeat(70))
+  console.log(
+    '  总计: 管理员 1 + 老师 ' +
+      teachers.length +
+      ' + 学生 ' +
+      students.length +
+      ' = ' +
+      (1 + teachers.length + students.length) +
+      ' 个账号',
+  )
+  console.log('═'.repeat(70))
+  console.log()
 }
 
 /* ==================== 主流程 ==================== */
@@ -921,13 +1169,16 @@ async function main() {
   await createTeachers()
   await createStudents()
   await createClasses()
+  await assignStudentsToClasses()
   await createCourses()
   await createTimetables()
   await createExams()
   await createSelections()
   await createScores()
+  await publishScores()
   await createEvaluations()
   await createMessages()
+  await createAnnouncements()
 
   report()
 }
