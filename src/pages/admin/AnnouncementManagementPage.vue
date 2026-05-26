@@ -222,7 +222,6 @@ import { useAdminAnnouncementsStore } from '@/stores/adminAnnouncements'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import type { AnnouncementItem, AnnouncementPayload } from '@/types/admin'
-import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
 import { required } from '@/utils/validators'
 import announcementIcon from '@/assets/icons/公告统计.png'
@@ -346,10 +345,6 @@ async function loadList(nextPage = 1) {
     uiStore.push(loadError instanceof Error ? loadError.message : '公告列表加载失败', 'error')
   }
 }
-
-const debouncedLoad = debounce(() => {
-  loadList(1)
-}, 320)
 
 function openCreateModal() {
   editingItem.value = null

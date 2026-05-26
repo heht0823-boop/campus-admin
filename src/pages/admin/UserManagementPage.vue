@@ -311,7 +311,6 @@ import { useMajorSuggestions } from '@/composables/useMajorSuggestions'
 import { useAdminUsersStore } from '@/stores/adminUsers'
 import { useUiStore } from '@/stores/ui'
 import { authStatusLabelMap, roleLabelMap, type UserItem, type UserPayload } from '@/types/admin'
-import { debounce } from '@/utils/debounce'
 import { formatCompactNumber, formatDateTime } from '@/utils/format'
 import { email, idCard, mobile, positiveNumber, required } from '@/utils/validators'
 import userIcon from '@/assets/icons/用户名.png'
@@ -510,10 +509,6 @@ async function loadList(nextPage = 1) {
     uiStore.push(loadError instanceof Error ? loadError.message : '用户列表加载失败', 'error')
   }
 }
-
-const debouncedLoad = debounce(() => {
-  loadList(1)
-}, 320)
 
 async function persistForm() {
   if (editingItem.value) {

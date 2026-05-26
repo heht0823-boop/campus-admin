@@ -13,7 +13,6 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
-    "@types/dompurify": "^3.0.5",
     "axios": "^1.15.2",
     "dompurify": "^3.4.2",
     "pinia": "^3.0.4",
