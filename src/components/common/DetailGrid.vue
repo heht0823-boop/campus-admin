@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import DOMPurify from 'dompurify'
 
+// 详情弹窗中的键值栅格；允许少量可信 HTML，但渲染前必须净化。
 defineProps<{
   items: Array<{
     label: string
@@ -10,6 +11,7 @@ defineProps<{
   }>
 }>()
 
+/** 净化后端返回或富文本字段，防止详情页插入不安全 HTML。 */
 function sanitizeHtml(value: string | number | undefined): string {
   if (!value) return '--'
   return DOMPurify.sanitize(String(value))

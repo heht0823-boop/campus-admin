@@ -319,6 +319,7 @@ import teacherIcon from '@/assets/icons/老师.png'
 import forbidIcon from '@/assets/icons/禁用.png'
 import resetIcon from '@/assets/icons/重置.png'
 
+// 用户管理页：组合列表筛选、用户表单、详情弹窗和危险操作确认。
 const usersStore = useAdminUsersStore()
 const uiStore = useUiStore()
 const { list, isLoading, error, total, page, size } = storeToRefs(usersStore)
@@ -377,12 +378,14 @@ const {
   onSubmit: persistForm,
 })
 
+// 状态筛选当前由前端二次过滤，关键字和角色仍走后端分页接口。
 const visibleRows = computed(() =>
   list.value.filter((item) =>
     filters.status === '' ? true : String(item.status) === filters.status,
   ),
 )
 
+// 顶部指标基于当前页数据即时计算，避免额外统计接口依赖。
 const metricCards = computed(() => {
   const students = list.value.filter((item) => item.role === 1).length
   const teachers = list.value.filter((item) => item.role === 2).length
@@ -445,6 +448,7 @@ const detailItems = computed<DetailItem[]>(() => {
   ]
 })
 
+/** 重置为创建用户时的默认表单状态。 */
 function resetForm() {
   Object.assign(form, {
     name: '',
@@ -494,6 +498,7 @@ function openDetailModal(item: UserItem) {
   detailOpen.value = true
 }
 
+/** 加载用户列表，失败时由全局 Toast 给出反馈。 */
 async function loadList(nextPage = 1) {
   try {
     await usersStore.fetchList(
@@ -510,6 +515,7 @@ async function loadList(nextPage = 1) {
   }
 }
 
+/** 创建或更新用户，并按老师/学生角色整理可选字段。 */
 async function persistForm() {
   if (editingItem.value) {
     const ok = await uiStore.confirm({

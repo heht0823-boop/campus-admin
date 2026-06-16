@@ -10,6 +10,11 @@ import {
 } from '@/utils/adminMappers'
 import { normalizePagination } from '@/utils/apiNormalize'
 
+/**
+ * 班级管理 Store。
+ *
+ * 负责班级分页、详情、创建更新、邀请码重置和逻辑解散。
+ */
 export const useAdminClassesStore = defineStore('admin-classes', () => {
   const list = ref<ClassItem[]>([])
   const detail = ref<ClassItem | null>(null)
@@ -21,10 +26,12 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
   const lastKeyword = ref('')
   const lastCollege = ref('')
 
+  // 从当前列表派生学院筛选项，避免维护额外静态字典。
   const colleges = computed(() => [
     ...new Set(list.value.map((item) => item.college).filter(Boolean)),
   ])
 
+  /** 为班级记录补齐状态和邀请码状态展示文案。 */
   function normalizeItem(item: unknown) {
     const normalizedItem = normalizeClassItem(item)
 
@@ -35,6 +42,7 @@ export const useAdminClassesStore = defineStore('admin-classes', () => {
     }
   }
 
+  /** 拉取班级列表，并复用上一次查询参数做缓存命中判断。 */
   async function fetchList(
     params: Partial<ClassListParams> = {},
     options: { force?: boolean } = {},

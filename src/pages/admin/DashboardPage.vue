@@ -200,6 +200,7 @@ import { formatCompactNumber, formatPercent } from '@/utils/format'
 const CLASS_PAGE_SIZE = 20
 const COURSE_PAGE_SIZE = 20
 
+// 运行控制台：聚合统计接口，用图表和列表展示当前校园业务状态。
 const statisticsStore = useAdminStatisticsStore()
 const uiStore = useUiStore()
 const { overviewCards, user, classStats, course, score, card, isLoading, error } =
@@ -211,12 +212,16 @@ const coursePage = ref(1)
 const classList = computed(() => classStats.value?.classStudentStats ?? [])
 const courseList = computed(() => course.value?.courseEnrollment ?? [])
 const scoreDistribution = computed(() => score.value?.scoreDistribution ?? [])
+
+// 图表最大值用于计算条形宽度，保持空数据时不会除以 0。
 const maxClassCount = computed(() =>
   Math.max(...classList.value.map((item) => item.studentCount), 1),
 )
 const maxScoreCount = computed(() =>
   Math.max(...scoreDistribution.value.map((item) => item.count), 1),
 )
+
+// 用户角色环图的数据段。
 const roleSegments = computed(() => {
   const total = Math.max(user.value?.totalUsers ?? 0, 1)
 
@@ -229,6 +234,7 @@ const roleSegments = computed(() => {
     percent: (item.value / total) * 100,
   }))
 })
+
 const roleChartStyle = computed(() => {
   let cursor = 0
   const stops = roleSegments.value.map((item) => {
@@ -242,6 +248,7 @@ const roleChartStyle = computed(() => {
   }
 })
 
+/** 加载控制台所需的全部统计数据。 */
 async function loadData(force = false) {
   try {
     await statisticsStore.fetchOverview({

@@ -21,6 +21,11 @@ export interface ConfirmState extends Required<ConfirmOptions> {
   open: boolean
 }
 
+/**
+ * 全局 UI 状态。
+ *
+ * 统一管理 Toast 消息队列和确认弹窗，避免页面各自维护临时反馈组件。
+ */
 export const useUiStore = defineStore('ui', () => {
   const messages = ref<MessageItem[]>([])
   const confirmState = ref<ConfirmState>({
@@ -34,6 +39,7 @@ export const useUiStore = defineStore('ui', () => {
   })
   const confirmResolver = ref<((value: boolean) => void) | null>(null)
 
+  /** 推入一条短提示，并在固定时间后自动移除。 */
   function push(text: string, tone: MessageItem['tone'] = 'info') {
     const item: MessageItem = {
       id: Date.now() + Math.floor(Math.random() * 1000),
@@ -45,10 +51,12 @@ export const useUiStore = defineStore('ui', () => {
     window.setTimeout(() => remove(item.id), 2800)
   }
 
+  /** 手动移除指定 Toast。 */
   function remove(id: number) {
     messages.value = messages.value.filter((item) => item.id !== id)
   }
 
+  /** 打开确认弹窗，并以 Promise 形式返回用户选择。 */
   function confirm(options: ConfirmOptions) {
     if (confirmResolver.value) {
       confirmResolver.value(false)
@@ -69,6 +77,7 @@ export const useUiStore = defineStore('ui', () => {
     })
   }
 
+  /** 关闭确认弹窗并结算等待中的 Promise。 */
   function resolveConfirm(value: boolean) {
     confirmState.value.open = false
     confirmResolver.value?.(value)

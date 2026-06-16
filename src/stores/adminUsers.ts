@@ -17,6 +17,11 @@ import {
 } from '@/utils/adminMappers'
 import { normalizePagination } from '@/utils/apiNormalize'
 
+/**
+ * 用户管理 Store。
+ *
+ * 缓存分页查询结果，并封装用户创建、更新、删除和密码重置等后端操作。
+ */
 export const useAdminUsersStore = defineStore('admin-users', () => {
   const list = ref<UserItem[]>([])
   const isLoading = ref(false)
@@ -27,6 +32,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
   const lastKeyword = ref('')
   const lastRole = ref<number | undefined>(undefined)
 
+  // 班级和课程表单会复用老师选项，因此由用户列表统一派生。
   const teacherOptions = computed(() =>
     list.value
       .filter((item) => item.role === 2)
@@ -36,6 +42,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
       })),
   )
 
+  /** 为页面补充角色、认证和状态展示文案。 */
   function normalizeItem(item: unknown) {
     const normalizedItem = normalizeUserItem(item)
 
@@ -47,6 +54,7 @@ export const useAdminUsersStore = defineStore('admin-users', () => {
     }
   }
 
+  /** 带简单参数缓存的分页查询，避免重复请求同一页数据。 */
   async function fetchList(
     params: Partial<UserListParams> = {},
     options: { force?: boolean } = {},

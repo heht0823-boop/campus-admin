@@ -67,6 +67,12 @@ export type OperationsTab =
 
 const defaultPageSize = 20
 
+/**
+ * 教务运营 Store。
+ *
+ * 一个页面承载课表、选课、考试、成绩、评教、反馈、校园卡、消息和业务审核等多个子模块，
+ * 因此这里按 tab 聚合列表状态、选项缓存和对应操作。
+ */
 export const useAdminOperationsStore = defineStore('admin-operations', () => {
   const activeTab = ref<OperationsTab>('timetables')
   const isLoading = ref(false)
@@ -116,6 +122,7 @@ export const useAdminOperationsStore = defineStore('admin-operations', () => {
   })
   const evaluationTargets = ref<EvaluationTargetsResult | null>(null)
 
+  // 当前 tab 的列表数据统一出口，页面表格不需要知道各模块的 ref 名称。
   const currentRows = computed(() => {
     const rows = {
       timetables: timetables.value,

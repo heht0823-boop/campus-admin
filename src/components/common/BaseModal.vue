@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useSlots, watch } from 'vue'
 
+// 基础弹窗：统一遮罩、滚动锁定、Esc 关闭和底部插槽行为。
 const modelValue = defineModel<boolean>({ default: false })
 
 const props = withDefaults(
@@ -20,16 +21,19 @@ const props = withDefaults(
 
 const hasFooter = computed(() => Boolean(useSlots().footer))
 
+/** 关闭弹窗并同步 v-model。 */
 function close() {
   modelValue.value = false
 }
 
+/** 按配置决定点击遮罩是否关闭。 */
 function handleBackdropClick() {
   if (props.closeOnBackdrop) {
     close()
   }
 }
 
+/** 处理全局 Esc 快捷关闭。 */
 function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && props.closeOnEsc && modelValue.value) {
     close()

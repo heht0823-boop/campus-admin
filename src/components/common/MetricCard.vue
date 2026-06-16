@@ -1,6 +1,7 @@
 ﻿<script setup lang="ts">
 import { computed } from 'vue'
 
+// 统计指标卡片，支持图标、语义色和辅助说明。
 const props = withDefaults(
   defineProps<{
     title: string

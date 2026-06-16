@@ -175,6 +175,7 @@ import { formatCompactNumber, formatPercent } from '@/utils/format'
 const CLASS_PAGE_SIZE = 20
 const COURSE_PAGE_SIZE = 20
 
+// 数据报表页：复用统计 Store，展示更完整的统计明细。
 const statisticsStore = useAdminStatisticsStore()
 const uiStore = useUiStore()
 const { user, classStats, course, score, card, overviewCards, isLoading, error } =
@@ -187,6 +188,7 @@ const scoreRows = computed(() => score.value?.scoreDistribution ?? [])
 const classRows = computed(() => classStats.value?.classStudentStats ?? [])
 const courseRows = computed(() => course.value?.courseEnrollment ?? [])
 
+/** 加载报表所需统计数据。 */
 async function loadData(force = false) {
   try {
     await statisticsStore.fetchOverview({

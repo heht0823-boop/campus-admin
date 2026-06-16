@@ -267,6 +267,7 @@ import occupancyIcon from '@/assets/icons/占用率.png'
 import teacherIcon from '@/assets/icons/老师.png'
 import forbidIcon from '@/assets/icons/禁用.png'
 
+// 课程管理页：维护课程基础信息、老师关联、容量和富文本描述。
 const coursesStore = useAdminCoursesStore()
 const usersStore = useAdminUsersStore()
 const uiStore = useUiStore()
@@ -313,6 +314,7 @@ const {
   onSubmit: persistForm,
 })
 
+// 当前页指标用于快速观察课程数量、选修占比和容量使用情况。
 const metricCards = computed(() => {
   const electiveCount = list.value.filter((item) => item.type === 2).length
   const totalOccupancy = list.value.reduce((sum, item) => {
@@ -390,6 +392,7 @@ const detailItems = computed<DetailItem[]>(() => {
   ]
 })
 
+/** 重置为创建课程时的默认表单状态。 */
 function resetForm() {
   Object.assign(form, {
     name: '',
@@ -403,6 +406,7 @@ function resetForm() {
   })
 }
 
+/** 加载老师选项，用于课程授课老师关联。 */
 async function loadTeachers() {
   try {
     const teachers = await usersStore.fetchTeachers()
@@ -415,6 +419,7 @@ async function loadTeachers() {
   }
 }
 
+/** 拉取课程分页列表。 */
 async function loadList(nextPage = 1) {
   try {
     await coursesStore.fetchList(
@@ -460,6 +465,7 @@ async function openDetailModal(item: CourseItem) {
   }
 }
 
+/** 创建或更新课程，并整理容量、老师和标签字段。 */
 async function persistForm() {
   if (editingItem.value) {
     const ok = await uiStore.confirm({

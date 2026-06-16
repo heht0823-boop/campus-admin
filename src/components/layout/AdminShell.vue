@@ -65,12 +65,14 @@ import announcementsIcon from '@/assets/icons/公告.png'
 import reportsIcon from '@/assets/icons/统计.png'
 import exitIcon from '@/assets/icons/退出.png'
 
+// 后台主框架：负责侧边导航、顶部标题和登录用户信息展示。
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const uiStore = useUiStore()
 const { user } = storeToRefs(authStore)
 
+// 导航项与路由保持一一对应，图标在这里集中维护。
 const navItems = [
   { label: '运行控制台', to: '/admin/dashboard', icon: dashboardIcon },
   { label: '用户管理', to: '/admin/users', icon: usersIcon },
@@ -83,6 +85,7 @@ const navItems = [
 
 const pageTitle = computed(() => (route.meta.title as string) ?? 'Campus Admin Portal')
 
+/** 退出前先弹出确认，避免误触导致当前操作中断。 */
 async function logout() {
   const ok = await uiStore.confirm({
     title: '确认退出登录？',

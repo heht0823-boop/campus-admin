@@ -1,6 +1,7 @@
 ﻿<script setup lang="ts">
 import { computed } from 'vue'
 
+// 表格和详情中复用的轻量状态标签。
 const props = defineProps<{
   label: string
   tone?: 'default' | 'success' | 'warning' | 'danger' | 'info'

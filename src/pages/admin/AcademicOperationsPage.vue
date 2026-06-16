@@ -687,6 +687,7 @@ import examIcon from '@/assets/icons/课程.png'
 import timetableIcon from '@/assets/icons/班级管理.png'
 import businessIcon from '@/assets/icons/发布.png'
 
+// 教务运营页：一个页面承载多个业务 tab，通用表格配置和表单提交在这里集中调度。
 type Row = Record<string, unknown> & { id: number }
 type FormType = OperationsTab | 'card-adjust'
 type StatusKind = 'selection' | 'feedback' | 'card' | 'message' | 'evaluation' | 'exam'
@@ -741,6 +742,7 @@ const FieldInput = defineComponent({
   },
 })
 
+/** 从选项对象中提取业务 id，兼容不同接口返回字段。 */
 function optionId(option: OptionItem) {
   return Number(
     option.id ?? option.courseId ?? option.classId ?? option.userId ?? option.value ?? 0,
@@ -881,6 +883,7 @@ const batchSemester = computed(() => {
   return ''
 })
 
+/** 打开批量配置弹窗，并复制当前选中的班级范围。 */
 function showBatchConfig(mode: 'timetable' | 'exam') {
   batchMode.value = mode
   batchSelectedIds.value =
@@ -898,6 +901,7 @@ function handleBatchConfirm(rows: TimetableBatchRow[] | ExamBatchRow[]) {
   executeBatchSubmit()
 }
 
+/** 执行批量课表或考试创建，并记录每条结果用于进度弹窗展示。 */
 async function executeBatchSubmit() {
   const rows = batchConfigRows.value
   if (rows.length === 0) return
@@ -1258,6 +1262,7 @@ const configs: Record<OperationsTab, TabConfig> = {
   },
 }
 
+// 当前 tab 的配置决定筛选项、表格列、弹窗和操作按钮。
 const activeConfig = computed(() => configs[activeTab.value])
 const rows = computed<Row[]>(() => currentRows.value as Row[])
 
@@ -1373,6 +1378,7 @@ function statusTone(
   return 'info'
 }
 
+/** 将当前筛选表单转换为各业务接口可接受的查询参数。 */
 function filterPayload() {
   return {
     keyword: filters.keyword || undefined,
@@ -1383,6 +1389,7 @@ function filterPayload() {
   }
 }
 
+/** 根据当前 tab 分发到对应 Store 查询方法。 */
 async function loadActive(nextPage = 1) {
   try {
     const payload = { page: nextPage, pageSize: size.value, ...filterPayload() }
@@ -1478,6 +1485,7 @@ function parseSelectedIds(value: string[]) {
   return value.map((item) => Number(item)).filter((item) => Number.isFinite(item) && item > 0)
 }
 
+/** 打开新增弹窗，并按当前 tab 初始化对应表单。 */
 function openCreateModal() {
   selectedRow.value = null
   formType.value = activeTab.value
@@ -1563,6 +1571,7 @@ async function openDetailModal(row: Row) {
   }
 }
 
+/** 根据当前 tab 分发新增、编辑、回复、调账等提交动作。 */
 async function submitModal() {
   try {
     if (formType.value === 'timetables') {

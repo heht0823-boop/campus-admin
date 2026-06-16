@@ -299,6 +299,7 @@ import forbidIcon from '@/assets/icons/禁用.png'
 import resetIcon from '@/assets/icons/重置.png'
 import dissolveIcon from '@/assets/icons/解散.png'
 
+// 班级管理页：维护班级资料、老师关联、头像上传和邀请码操作。
 const classesStore = useAdminClassesStore()
 const usersStore = useAdminUsersStore()
 const uiStore = useUiStore()
@@ -354,6 +355,7 @@ const {
   onSubmit: persistForm,
 })
 
+// 指标卡基于当前列表聚合，反映筛选后可见数据。
 const metricCards = computed(() => {
   const totalStudents = list.value.reduce((sum, item) => sum + item.studentCount, 0)
 
@@ -415,6 +417,7 @@ const detailItems = computed<DetailItem[]>(() => {
   ]
 })
 
+/** 重置为创建班级时的默认表单状态。 */
 function resetForm() {
   if (avatarPreview.value.startsWith('blob:')) {
     URL.revokeObjectURL(avatarPreview.value)
@@ -435,6 +438,7 @@ function resetForm() {
   })
 }
 
+/** 加载老师选项，用于班主任/负责人关联。 */
 async function loadTeachers() {
   try {
     const teachers = await usersStore.fetchTeachers()
@@ -447,6 +451,7 @@ async function loadTeachers() {
   }
 }
 
+/** 拉取班级分页列表。 */
 async function loadList(nextPage = 1) {
   try {
     await classesStore.fetchList(
@@ -499,6 +504,7 @@ async function openDetailModal(item: ClassItem) {
   }
 }
 
+/** 选择班级头像文件，实际上传由保存接口处理。 */
 function handleAvatarSelect(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -519,6 +525,7 @@ function handleAvatarSelect(event: Event) {
   form.avatarFile = file
 }
 
+/** 创建或更新班级，并按接口要求整理头像和邀请码字段。 */
 async function persistForm() {
   if (editingItem.value) {
     const ok = await uiStore.confirm({

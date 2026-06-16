@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 列表/详情区域的加载、错误、空状态统一占位组件。
 defineProps<{
   loading?: boolean
   error?: unknown

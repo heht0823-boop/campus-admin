@@ -11,22 +11,27 @@ const accountPattern = /^[A-Za-z]{2,4}\d{4,12}$|^\d{6,18}$/
 const idCardPattern = /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/
 const trailingPunctuationPattern = /[。.!！?？]+$/g
 
+/** 判断表单值是否为空，数字 0 不会被当作空值。 */
 function isBlank(value: unknown) {
   return value == null || String(value).trim() === ''
 }
 
+/** 去掉校验提示末尾标点，便于拼接成更自然的 Toast 文案。 */
 export function stripTrailingPunctuation(text: string) {
   return text.trim().replace(trailingPunctuationPattern, '')
 }
 
+/** 必填校验。 */
 export function required(label: string): Validator {
   return (value) => (isBlank(value) ? `请填写${label}` : true)
 }
 
+/** 学号或工号格式校验。 */
 export function accountId(label = '学号或工号'): Validator<string | undefined> {
   return (value) => accountPattern.test(String(value ?? '').trim()) || `${label}格式不正确`
 }
 
+/** 中国大陆手机号格式校验，空值交给 required 控制。 */
 export function mobile(label = '手机号'): Validator<string | undefined> {
   return (value) => {
     if (isBlank(value)) {
@@ -37,6 +42,7 @@ export function mobile(label = '手机号'): Validator<string | undefined> {
   }
 }
 
+/** 邮箱格式校验，空值交给 required 控制。 */
 export function email(label = '邮箱'): Validator<string | undefined> {
   return (value) => {
     if (isBlank(value)) {
@@ -47,11 +53,13 @@ export function email(label = '邮箱'): Validator<string | undefined> {
   }
 }
 
+/** 学期格式校验，例如 2025-2026-1。 */
 export function semester(label = '学期'): Validator<string | undefined> {
   return (value) =>
     semesterPattern.test(String(value ?? '').trim()) || `${label}格式需为 2025-2026-1`
 }
 
+/** 正数校验，适合容量、学分等可选数字字段。 */
 export function positiveNumber(label: string): Validator<number | string | null | undefined> {
   return (value) => {
     if (value == null || value === '') {
@@ -62,6 +70,7 @@ export function positiveNumber(label: string): Validator<number | string | null 
   }
 }
 
+/** 数字下限校验。 */
 export function minNumber(
   label: string,
   min: number,
@@ -75,6 +84,7 @@ export function minNumber(
   }
 }
 
+/** 身份证号格式和校验位校验。 */
 export function idCard(label = '身份证号'): Validator<string | undefined> {
   return (value) => {
     const nextValue = String(value ?? '').trim()

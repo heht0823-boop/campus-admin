@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+// 通用分页器：负责页码窗口、边界保护和总数摘要。
 const props = withDefaults(
   defineProps<{
     page: number
@@ -29,6 +30,7 @@ const summary = computed(
     `共 ${props.total} 条，第 ${startIndex.value}-${endIndex.value} 条 / 共 ${pageCount.value} 页`,
 )
 
+// 最多展示 5 个连续页码，当前页尽量居中。
 const pageNumbers = computed(() => {
   const totalPages = pageCount.value
   const current = safePage.value

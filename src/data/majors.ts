@@ -1,3 +1,4 @@
+/** 本地专业名称库，用于用户和班级表单的输入建议。 */
 export const LOCAL_MAJOR_REPOSITORY = [
   '计算机科学与技术',
   '软件工程',

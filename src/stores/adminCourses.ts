@@ -6,6 +6,11 @@ import { courseTypeLabelMap } from '@/types/admin'
 import { normalizeActionResult, normalizeCourseItem } from '@/utils/adminMappers'
 import { normalizePagination } from '@/utils/apiNormalize'
 
+/**
+ * 课程管理 Store。
+ *
+ * 统一处理课程分页、详情、创建更新和删除，同时派生学院筛选项。
+ */
 export const useAdminCoursesStore = defineStore('admin-courses', () => {
   const list = ref<CourseItem[]>([])
   const detail = ref<CourseItem | null>(null)
@@ -17,10 +22,12 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
   const lastKeyword = ref('')
   const lastType = ref<number | undefined>(undefined)
 
+  // 从当前页课程数据提取学院候选项，页面无需重复计算。
   const colleges = computed(() => [
     ...new Set(list.value.map((item) => item.college).filter(Boolean)),
   ])
 
+  /** 为课程记录补齐课程类型、容量和占用率等展示字段。 */
   function normalizeItem(item: unknown) {
     const normalizedItem = normalizeCourseItem(item)
 
@@ -41,6 +48,7 @@ export const useAdminCoursesStore = defineStore('admin-courses', () => {
     }
   }
 
+  /** 拉取课程列表，并在查询条件未变化时复用缓存。 */
   async function fetchList(
     params: Partial<CourseListParams> = {},
     options: { force?: boolean } = {},

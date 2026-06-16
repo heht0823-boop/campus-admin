@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { OptionItem } from '@/types/admin'
+
+// 二列表格式的多选控件，用于批量绑定班级、学生或老师。
 const props = defineProps<{
   modelValue: string[]
   label: string
@@ -23,11 +25,13 @@ const partialSelected = computed(() => {
     props.options.some((opt) => props.modelValue.includes(String(opt.id)))
   )
 })
+/** 从不同来源的 OptionItem 中提取稳定 id。 */
 function optionId(option: OptionItem) {
   return String(
     option.id ?? option.courseId ?? option.classId ?? option.userId ?? option.value ?? 0,
   )
 }
+/** 在全选和清空之间切换。 */
 function toggleAll() {
   if (allSelected.value) {
     emit('update:modelValue', [])
@@ -35,6 +39,7 @@ function toggleAll() {
     emit('update:modelValue', props.options.map(optionId))
   }
 }
+/** 切换单个选项，并保持 v-model 不可变更新。 */
 function toggleOption(option: OptionItem) {
   const id = optionId(option)
   const current = [...props.modelValue]
@@ -46,6 +51,7 @@ function toggleOption(option: OptionItem) {
   }
   emit('update:modelValue', current)
 }
+// 每两个选项组成一行，便于模板渲染成紧凑表格。
 const rows = computed(() => {
   const result = []
   for (let i = 0; i < props.options.length; i += 2) {

@@ -1,9 +1,15 @@
 import axios from 'axios'
 
+/**
+ * 老师数据调试脚本。
+ *
+ * 登录管理员账号后拉取用户列表，用于确认后端返回的老师角色、删除状态和账号状态。
+ */
 const API_BASE = process.env.API_BASE ?? 'http://localhost:3000'
 const ADMIN_ACCOUNT = 'ht20260506'
 const ADMIN_PASS = '135799510Ht.'
 
+/** 执行一次登录和用户列表打印流程。 */
 async function main() {
   console.log('🔑 登录中...')
   const res = await axios.post(`${API_BASE}/api/auth/login`, {

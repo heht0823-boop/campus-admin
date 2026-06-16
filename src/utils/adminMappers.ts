@@ -47,6 +47,13 @@ import {
   toStringValue,
 } from '@/utils/apiNormalize'
 
+/**
+ * 管理端领域模型归一化集合。
+ *
+ * 后端接口可能混用 camelCase、snake_case 或不同业务别名；页面和 store 只消费这里输出的稳定字段。
+ */
+
+/** 归一化当前登录管理员资料。 */
 export function normalizeAuthUser(item: unknown): AuthUser {
   return {
     id: toNumber(pick(item, ['id', 'userId'])),
@@ -60,6 +67,7 @@ export function normalizeAuthUser(item: unknown): AuthUser {
   }
 }
 
+/** 归一化用户管理列表和详情中的用户项。 */
 export function normalizeUserItem(item: unknown): UserItem {
   return {
     id: toNumber(pick(item, ['id', 'userId'])),
@@ -81,6 +89,7 @@ export function normalizeUserItem(item: unknown): UserItem {
   }
 }
 
+/** 归一化创建用户接口返回的初始账号和默认密码。 */
 export function normalizeCreateUserResult(item: unknown): CreateUserResult {
   return {
     id: toNumber(pick(item, ['id', 'userId'])),
@@ -91,6 +100,7 @@ export function normalizeCreateUserResult(item: unknown): CreateUserResult {
   }
 }
 
+/** 归一化班级列表、详情和老师关联信息。 */
 export function normalizeClassItem(item: unknown): ClassItem {
   return {
     id: toNumber(pick(item, ['id', 'classId'])),
@@ -113,6 +123,7 @@ export function normalizeClassItem(item: unknown): ClassItem {
   }
 }
 
+/** 归一化课程详情中的排课片段。 */
 export function normalizeCourseTimetable(item: unknown): CourseTimetable {
   return {
     id: toNumber(pick(item, ['id'])),
@@ -125,6 +136,7 @@ export function normalizeCourseTimetable(item: unknown): CourseTimetable {
   }
 }
 
+/** 归一化课程列表和详情。 */
 export function normalizeCourseItem(item: unknown): CourseItem {
   const timetables = pick<unknown[]>(item, ['timetables', 'timeTables'], [])
 
@@ -146,6 +158,7 @@ export function normalizeCourseItem(item: unknown): CourseItem {
   }
 }
 
+/** 归一化教务运营中的课表记录。 */
 export function normalizeTimetableItem(item: unknown): TimetableItem {
   return {
     id: toNumber(pick(item, ['id', 'timetableId'])),
@@ -172,6 +185,7 @@ export function normalizeTimetableItem(item: unknown): TimetableItem {
   }
 }
 
+/** 归一化选课记录。 */
 export function normalizeCourseSelectionItem(item: unknown): CourseSelectionItem {
   return {
     id: toNumber(pick(item, ['id', 'selectionId'])),
@@ -196,6 +210,7 @@ export function normalizeCourseSelectionItem(item: unknown): CourseSelectionItem
   }
 }
 
+/** 归一化考试学生绑定记录。 */
 export function normalizeExamStudentItem(item: unknown): ExamStudentItem {
   return {
     id: toNumber(pick(item, ['id'])),
@@ -209,6 +224,7 @@ export function normalizeExamStudentItem(item: unknown): ExamStudentItem {
   }
 }
 
+/** 归一化考试安排记录及其学生明细。 */
 export function normalizeExamItem(item: unknown): ExamItem {
   const students = pick<unknown[]>(item, ['students', 'records'], [])
   const classIds = pick<unknown[]>(item, ['classIds', 'class_ids'], [])
@@ -240,6 +256,7 @@ export function normalizeExamItem(item: unknown): ExamItem {
   }
 }
 
+/** 归一化成绩记录，兼容总评和平时/期中/期末分数字段。 */
 export function normalizeScoreItem(item: unknown): ScoreItem {
   return {
     id: toNumber(pick(item, ['id', 'scoreId'])),
@@ -273,6 +290,7 @@ export function normalizeScoreItem(item: unknown): ScoreItem {
   }
 }
 
+/** 归一化评教任务。 */
 export function normalizeEvaluationTaskItem(item: unknown): EvaluationTaskItem {
   return {
     id: toNumber(pick(item, ['id', 'taskId'])),
@@ -293,6 +311,7 @@ export function normalizeEvaluationTaskItem(item: unknown): EvaluationTaskItem {
   }
 }
 
+/** 归一化评教结果汇总。 */
 export function normalizeEvaluationResultSummary(item: unknown): EvaluationResultSummary {
   const distribution = pick<unknown[]>(item, ['distribution'], [])
   const list = pick<unknown[]>(item, ['list', 'records'], [])
@@ -328,6 +347,7 @@ export function normalizeEvaluationResultSummary(item: unknown): EvaluationResul
   }
 }
 
+/** 归一化可参与评教的目标项。 */
 export function normalizeEvaluationTargetItem(item: unknown): EvaluationTargetItem {
   return {
     userId: toNumber(pick(item, ['userId', 'user_id'])),
@@ -339,6 +359,7 @@ export function normalizeEvaluationTargetItem(item: unknown): EvaluationTargetIt
   }
 }
 
+/** 归一化评教目标集合，拆分课程、老师和班级列表。 */
 export function normalizeEvaluationTargets(item: unknown): EvaluationTargetsResult {
   const rows = pick<unknown[]>(item, ['list', 'records'], [])
 
@@ -355,6 +376,7 @@ export function normalizeEvaluationTargets(item: unknown): EvaluationTargetsResu
   }
 }
 
+/** 归一化反馈列表和详情。 */
 export function normalizeFeedbackItem(item: unknown): FeedbackItem {
   return {
     id: toNumber(pick(item, ['id', 'feedbackId'])),
@@ -376,6 +398,7 @@ export function normalizeFeedbackItem(item: unknown): FeedbackItem {
   }
 }
 
+/** 归一化反馈统计卡片数据。 */
 export function normalizeFeedbackStatistics(item: unknown): FeedbackStatistics {
   return {
     total: toNumber(pick(item, ['total'])),
@@ -387,6 +410,7 @@ export function normalizeFeedbackStatistics(item: unknown): FeedbackStatistics {
   }
 }
 
+/** 归一化校园卡基础信息。 */
 export function normalizeCardItem(item: unknown): CardItem {
   return {
     id: toNumber(pick(item, ['id', 'cardId'])),
@@ -408,6 +432,7 @@ export function normalizeCardItem(item: unknown): CardItem {
   }
 }
 
+/** 归一化校园卡流水记录。 */
 export function normalizeCardRecordItem(item: unknown): CardRecordItem {
   return {
     id: toNumber(pick(item, ['id', 'recordId'])),
@@ -422,6 +447,7 @@ export function normalizeCardRecordItem(item: unknown): CardRecordItem {
   }
 }
 
+/** 归一化系统消息记录。 */
 export function normalizeMessageItem(item: unknown): MessageItem {
   return {
     id: toNumber(pick(item, ['id', 'messageId'])),
@@ -438,6 +464,7 @@ export function normalizeMessageItem(item: unknown): MessageItem {
   }
 }
 
+/** 归一化消息预览目标用户。 */
 export function normalizeMessagePreviewTarget(item: unknown): MessagePreviewTarget {
   return {
     userId: toNumber(pick(item, ['userId', 'user_id'])),
@@ -449,6 +476,7 @@ export function normalizeMessagePreviewTarget(item: unknown): MessagePreviewTarg
   }
 }
 
+/** 归一化消息预览结果。 */
 export function normalizeMessagePreviewResult(item: unknown): MessagePreviewResult {
   const rows = pick<unknown[]>(item, ['list', 'records'], [])
 
@@ -460,6 +488,7 @@ export function normalizeMessagePreviewResult(item: unknown): MessagePreviewResu
   }
 }
 
+/** 归一化下拉选项，统一 value/label 字段。 */
 export function normalizeOptionItem(item: unknown): OptionItem {
   return {
     id: toOptionalNumber(pick(item, ['id'])),
@@ -483,6 +512,7 @@ export function normalizeOptionItem(item: unknown): OptionItem {
   }
 }
 
+/** 归一化业务模块内容项。 */
 export function normalizeBusinessItem(item: unknown): BusinessItem {
   return {
     id: toNumber(pick(item, ['id'])),
@@ -499,6 +529,7 @@ export function normalizeBusinessItem(item: unknown): BusinessItem {
   }
 }
 
+/** 归一化业务订单记录。 */
 export function normalizeBusinessOrderItem(item: unknown): BusinessOrderItem {
   return {
     id: toNumber(pick(item, ['id', 'orderId', 'order_id'])),
@@ -516,6 +547,7 @@ export function normalizeBusinessOrderItem(item: unknown): BusinessOrderItem {
   }
 }
 
+/** 归一化业务评论记录。 */
 export function normalizeBusinessCommentItem(item: unknown): BusinessCommentItem {
   return {
     id: toNumber(pick(item, ['id', 'commentId', 'comment_id'])),
@@ -529,6 +561,7 @@ export function normalizeBusinessCommentItem(item: unknown): BusinessCommentItem
   }
 }
 
+/** 归一化公告列表和详情。 */
 export function normalizeAnnouncementItem(item: unknown): AnnouncementItem {
   return {
     id: toNumber(pick(item, ['id', 'announcementId', 'noticeId'])),
@@ -542,10 +575,12 @@ export function normalizeAnnouncementItem(item: unknown): AnnouncementItem {
   }
 }
 
+/** 归一化通用操作结果。 */
 export function normalizeActionResult(payload: unknown, fallback: string): ActionResult {
   return normalizeActionMessage(payload, fallback)
 }
 
+/** 归一化重置密码结果。 */
 export function normalizeResetPasswordResult(payload: unknown): ResetPasswordResult {
   return {
     ...normalizeActionResult(payload, '重置密码成功'),
@@ -555,6 +590,7 @@ export function normalizeResetPasswordResult(payload: unknown): ResetPasswordRes
   }
 }
 
+/** 归一化重置邀请码结果。 */
 export function normalizeResetInviteCodeResult(payload: unknown): ResetInviteCodeResult {
   return {
     ...normalizeActionResult(payload, '重置邀请码成功'),
@@ -562,6 +598,7 @@ export function normalizeResetInviteCodeResult(payload: unknown): ResetInviteCod
   }
 }
 
+/** 归一化用户统计。 */
 export function normalizeUserStatistics(item: unknown): UserStatistics {
   return {
     totalUsers: toNumber(pick(item, ['totalUsers', 'total_users'])),
@@ -572,6 +609,7 @@ export function normalizeUserStatistics(item: unknown): UserStatistics {
   }
 }
 
+/** 归一化班级统计，并兼容多种分布字段名。 */
 export function normalizeClassStatistics(item: unknown): ClassStatistics {
   const rows = pick<unknown[]>(item, ['classStudentStats', 'class_student_stats', 'list'], [])
 
@@ -594,6 +632,7 @@ export function normalizeClassStatistics(item: unknown): ClassStatistics {
   }
 }
 
+/** 归一化课程选课占用率统计。 */
 export function normalizeCourseEnrollment(item: unknown): CourseEnrollmentStat {
   return {
     id: toNumber(pick(item, ['id', 'courseId'])),
@@ -609,6 +648,7 @@ export function normalizeCourseEnrollment(item: unknown): CourseEnrollmentStat {
   }
 }
 
+/** 归一化课程统计。 */
 export function normalizeCourseStatistics(item: unknown): CourseStatistics {
   const rows = pick<unknown[]>(item, ['courseEnrollment', 'course_enrollment', 'list'], [])
 
@@ -623,6 +663,7 @@ export function normalizeCourseStatistics(item: unknown): CourseStatistics {
   }
 }
 
+/** 归一化成绩分布统计。 */
 export function normalizeScoreStatistics(item: unknown): ScoreStatistics {
   const rows = pick<unknown[]>(item, ['scoreDistribution', 'score_distribution', 'list'], [])
 
@@ -638,6 +679,7 @@ export function normalizeScoreStatistics(item: unknown): ScoreStatistics {
   }
 }
 
+/** 归一化校园卡统计。 */
 export function normalizeCardStatistics(item: unknown): CardStatistics {
   return {
     totalCards: toNumber(pick(item, ['totalCards', 'total_cards'])),

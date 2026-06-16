@@ -10,6 +10,7 @@ function normalizeKeyword(value: string) {
   return value.trim().toLowerCase()
 }
 
+/** 将命中的关键字切成可高亮片段，供专业建议列表渲染。 */
 export function highlightKeyword(text: string, keyword: string): HighlightSegment[] {
   const normalizedKeyword = normalizeKeyword(keyword)
 
@@ -31,6 +32,7 @@ export function highlightKeyword(text: string, keyword: string): HighlightSegmen
   ].filter((item) => item.text)
 }
 
+/** 基于本地专业库给输入框提供轻量建议。 */
 export function useMajorSuggestions(keyword: Ref<string>, limit = 8) {
   const suggestions = computed(() => {
     const normalizedKeyword = normalizeKeyword(keyword.value)

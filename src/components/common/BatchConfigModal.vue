@@ -2,6 +2,7 @@
 import { computed, reactive, watch } from 'vue'
 import type { OptionItem } from '@/types/admin'
 
+// 批量课表/考试配置弹窗：先按班级生成可编辑行，再一次性提交给页面。
 export interface TimetableBatchRow {
   classId: number
   className: string
@@ -75,11 +76,13 @@ const rows = reactive<TableRow[]>([])
 
 const isTimetable = computed(() => props.mode === 'timetable')
 
+/** 根据班级 id 反查展示名称。 */
 function resolveClassName(id: string) {
   const option = props.classOptions.find((o) => String(o.id ?? o.classId ?? 0) === id)
   return option?.label ?? `班级 ${id}`
 }
 
+/** 使用当前选中班级和默认配置重建表格行。 */
 function buildRows() {
   const config = props.defaultConfig as unknown as Record<string, unknown>
   const result: TableRow[] = props.selectedClassIds.map((id) => ({
@@ -103,10 +106,12 @@ watch(
   { immediate: true, deep: true },
 )
 
+/** 恢复为父组件传入的默认批量配置。 */
 function resetToDefault() {
   buildRows()
 }
 
+/** 将某一行的时间地点配置复制到其他班级。 */
 function copyRowToAll(rowIndex: number) {
   const source = rows[rowIndex]
   if (!source) return
@@ -122,6 +127,7 @@ function copyRowToAll(rowIndex: number) {
   })
 }
 
+/** 输出课表或考试各自需要的批量提交结构。 */
 function handleConfirm() {
   if (isTimetable.value) {
     const result: TimetableBatchRow[] = rows.map((row) => ({

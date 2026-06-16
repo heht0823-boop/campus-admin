@@ -1,37 +1,44 @@
 import type { PaginatedResult } from './common'
 
+/** 用户角色文案映射：1 学生、2 老师、3 管理员。 */
 export const roleLabelMap: Record<number, string> = {
   1: '学生',
   2: '老师',
   3: '管理员',
 }
 
+/** 班级状态文案映射。 */
 export const classStatusLabelMap: Record<number, string> = {
   1: '正常',
   0: '解散',
 }
 
+/** 邀请码状态文案映射。 */
 export const inviteStatusLabelMap: Record<number, string> = {
   1: '有效',
   0: '失效',
 }
 
+/** 课程类型文案映射。 */
 export const courseTypeLabelMap: Record<number, string> = {
   1: '必修',
   2: '选修',
 }
 
+/** 实名认证状态文案映射。 */
 export const authStatusLabelMap: Record<number, string> = {
   0: '未认证',
   1: '已认证',
   2: '实名失败',
 }
 
+/** 选课状态文案映射。 */
 export const selectionStatusLabelMap: Record<number, string> = {
   1: '已选',
   0: '已退',
 }
 
+/** 反馈处理状态文案映射。 */
 export const feedbackStatusLabelMap: Record<number, string> = {
   0: '待处理',
   1: '处理中',

@@ -229,6 +229,7 @@ import publishIcon from '@/assets/icons/发布.png'
 import forbidIcon from '@/assets/icons/禁用.png'
 import viewIcon from '@/assets/icons/浏览.png'
 
+// 公告管理页：维护公告发布、编辑、下架和详情查看。
 const announcementsStore = useAdminAnnouncementsStore()
 const authStore = useAuthStore()
 const uiStore = useUiStore()
@@ -272,6 +273,7 @@ const {
   onSubmit: persistForm,
 })
 
+// 公告指标基于当前页聚合，便于快速观察发布状态和浏览量。
 const metricCards = computed(() => [
   {
     title: '公告总数',
@@ -319,6 +321,7 @@ const detailItems = computed<DetailItem[]>(() => {
   ]
 })
 
+/** 重置为发布公告时的默认表单状态。 */
 function resetForm() {
   Object.assign(form, {
     type: '系统公告',
@@ -329,6 +332,7 @@ function resetForm() {
   })
 }
 
+/** 拉取公告列表，支持关键字、分类和状态筛选。 */
 async function loadList(nextPage = 1) {
   try {
     await announcementsStore.fetchList(
@@ -373,6 +377,7 @@ async function openDetailModal(item: AnnouncementItem) {
   }
 }
 
+/** 创建或更新公告，编辑时会先确认发布状态变更。 */
 async function persistForm() {
   if (editingItem.value) {
     const ok = await uiStore.confirm({

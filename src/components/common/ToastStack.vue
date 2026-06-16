@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { useUiStore } from '@/stores/ui'
 
+// 全局 Toast 容器，消息生命周期由 ui store 管理。
 const uiStore = useUiStore()
 const { messages } = storeToRefs(uiStore)
 </script>

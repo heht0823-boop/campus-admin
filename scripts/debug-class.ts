@@ -1,10 +1,17 @@
 import axios from 'axios'
 import FormData from 'form-data'
 
+/**
+ * 班级创建调试脚本。
+ *
+ * 用真实管理员登录后先创建老师，再用 multipart/form-data 创建班级，
+ * 方便排查后端班级接口和老师关联字段。
+ */
 const API_BASE = process.env.API_BASE ?? 'http://localhost:3000'
 const ADMIN_ACCOUNT = 'ht20260506'
 const ADMIN_PASS = '135799510Ht.'
 
+/** 执行一次完整的老师创建和班级创建调试流程。 */
 async function main() {
   console.log('🔑 登录中...')
   const res = await axios.post(`${API_BASE}/api/auth/login`, {
@@ -20,7 +27,7 @@ async function main() {
     headers: { Authorization: `Bearer ${t}` },
   })
 
-  // 创建一个新的老师用户
+  // 创建一个新的老师用户，后续班级通过 teacherUserId 关联。
   console.log('📝 创建新老师用户...')
   const ts = Date.now()
   const createTeacherRes = await http.post('/api/admin/users/create', {

@@ -1,6 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
+/**
+ * 管理端路由表。
+ *
+ * 后台页面全部挂在 `/admin` 下，并通过路由守卫统一处理登录态和管理员权限。
+ */
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -74,6 +79,7 @@ const router = createRouter({
   ],
 })
 
+// 所有受保护页面都先校验 token、用户资料和管理员角色，避免页面级重复判断。
 router.beforeEach((to) => {
   const authStore = useAuthStore()
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)

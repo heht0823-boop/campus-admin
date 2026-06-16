@@ -62,11 +62,13 @@ import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 import { accountId, required } from '@/utils/validators'
 
+// 管理端登录页：只允许管理员角色通过路由守卫进入后台。
 const authStore = useAuthStore()
 const uiStore = useUiStore()
 const route = useRoute()
 const router = useRouter()
 
+// 登录表单与校验规则集中定义，提交逻辑交给 useAdminForm 控制防重复提交。
 const form = reactive({
   studentId: '',
   password: '',
@@ -84,6 +86,7 @@ const {
   onSubmit: submitLogin,
 })
 
+/** 调用登录接口，并按 redirect 参数跳转到原目标页面。 */
 async function submitLogin() {
   try {
     await authStore.signIn({ studentId: form.studentId.trim(), password: form.password })

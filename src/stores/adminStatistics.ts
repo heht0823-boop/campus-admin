@@ -19,6 +19,11 @@ import {
   normalizeUserStatistics,
 } from '@/utils/adminMappers'
 
+/**
+ * 统计报表 Store。
+ *
+ * 聚合多个统计接口的数据，并输出控制台和报表页共用的指标卡片。
+ */
 export const useAdminStatisticsStore = defineStore('admin-statistics', () => {
   const user = ref<Awaited<ReturnType<typeof getUserStatistics>> | null>(null)
   const classStats = ref<Awaited<ReturnType<typeof getClassStatistics>> | null>(null)
@@ -28,6 +33,7 @@ export const useAdminStatisticsStore = defineStore('admin-statistics', () => {
   const isLoading = ref(false)
   const error = ref<unknown>(null)
 
+  // 首页指标卡片直接由最新统计数据派生，避免页面重复拼装。
   const overviewCards = computed(() => [
     {
       label: '总用户数',

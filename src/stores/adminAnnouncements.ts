@@ -5,6 +5,11 @@ import type { AnnouncementItem, AnnouncementListParams, AnnouncementPayload } fr
 import { normalizeActionResult, normalizeAnnouncementItem } from '@/utils/adminMappers'
 import { normalizePagination } from '@/utils/apiNormalize'
 
+/**
+ * 公告管理 Store。
+ *
+ * 管理公告列表、详情、发布、编辑和下架流程。
+ */
 export const useAdminAnnouncementsStore = defineStore('admin-announcements', () => {
   const list = ref<AnnouncementItem[]>([])
   const detail = ref<AnnouncementItem | null>(null)
@@ -17,6 +22,7 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
   const lastType = ref('')
   const lastStatus = ref<number | undefined>(undefined)
 
+  /** 为公告记录补齐状态展示文案。 */
   function normalizeItem(item: unknown) {
     const normalizedItem = normalizeAnnouncementItem(item)
 
@@ -27,6 +33,7 @@ export const useAdminAnnouncementsStore = defineStore('admin-announcements', () 
     }
   }
 
+  /** 拉取公告列表，支持关键字、分类和状态筛选缓存。 */
   async function fetchList(
     params: Partial<AnnouncementListParams> = {},
     options: { force?: boolean } = {},

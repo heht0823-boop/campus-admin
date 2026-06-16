@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { useUiStore } from '@/stores/ui'
 
+// 全局确认弹窗，所有页面通过 uiStore.confirm 以 Promise 方式调用。
 const uiStore = useUiStore()
 const { confirmState } = storeToRefs(uiStore)
 </script>
