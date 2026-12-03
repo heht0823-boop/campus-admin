@@ -19,35 +19,45 @@ const toneClass = computed(() => `status-chip--${props.tone ?? 'default'}`)
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
-  padding: 0 12px;
+  min-height: 26px;
+  padding: 0 10px;
   border-radius: var(--radius-full);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.status-chip::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.8;
 }
 
 .status-chip--default {
-  color: var(--color-primary);
-  background: rgba(0, 32, 69, 0.08);
+  color: var(--color-on-surface-variant);
+  background: var(--color-surface-container);
 }
 
 .status-chip--success {
-  color: #0b7a50;
-  background: rgba(18, 158, 108, 0.12);
+  color: var(--color-success);
+  background: var(--color-success-soft);
 }
 
 .status-chip--warning {
-  color: #b16807;
-  background: rgba(255, 179, 36, 0.16);
+  color: var(--color-warning);
+  background: var(--color-warning-soft);
 }
 
 .status-chip--danger {
   color: var(--color-error);
-  background: rgba(186, 26, 26, 0.12);
+  background: var(--color-error-container);
 }
 
 .status-chip--info {
-  color: #2752bc;
-  background: rgba(39, 82, 188, 0.12);
+  color: var(--color-info);
+  background: var(--color-info-soft);
 }
 </style>

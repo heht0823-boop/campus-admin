@@ -60,13 +60,7 @@ npm install
 
 ### 配置环境变量
 
-复制或编辑 `src/.env` 文件，配置后端 API 地址和默认管理员账号：
-
-```
-API_BASE=http://localhost:3000
-ADMIN_USER=ht20260506
-ADMIN_PASS=135799510Ht.
-```
+管理端 API 地址按现有开发代理配置；模拟管理员和数据库配置放在后端 `campus-server/.env`，不要在管理端源码或文档中写入固定账号密码。
 
 ### 启动开发服务器
 
@@ -74,11 +68,9 @@ ADMIN_PASS=135799510Ht.
 npm run dev
 ```
 
-### 数据填充（开发环境）
+### 数据填充（隔离演示环境）
 
-```sh
-npx tsx scripts/seed.ts
-```
+使用后端的受保护脚本 `campus-server` 下 `npm run demo:seed`。该脚本要求模拟模式和 `_demo`/`_test` 隔离数据库；完整前置条件见 `campus-server/scripts/demo/README.md`。
 
 ## 可用脚本
 

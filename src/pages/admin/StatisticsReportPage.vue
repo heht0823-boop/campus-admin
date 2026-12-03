@@ -1,8 +1,7 @@
 <template>
   <div class="admin-grid">
-    <section class="section-title">
-      <h1>数据报表统计</h1>
-      <p>围绕文档中的真实统计接口输出业务摘要，方便管理员查看规模、结构和异常点。</p>
+    <section class="page-intro">
+      <p>汇总用户、班级、课程、成绩与校园卡运行数据，快速掌握校园服务整体状态。</p>
     </section>
 
     <section class="metric-grid">
@@ -308,7 +307,7 @@ onMounted(() => {
   div {
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #2f67e7 0%, #082145 100%);
+    background: var(--gradient-brand);
   }
 }
 

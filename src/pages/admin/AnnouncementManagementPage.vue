@@ -1,8 +1,7 @@
 <template>
   <div class="admin-grid">
-    <section class="section-title">
-      <h1>公告管理</h1>
-      <p>统一维护公告标题、正文、分类、发布人和发布状态，并展示接口返回的浏览量与创建时间</p>
+    <section class="page-intro">
+      <p>统一维护公告内容、分类与发布状态，发布后实时同步至学生端首页和消息中心。</p>
     </section>
 
     <section class="metric-grid">
@@ -403,10 +402,8 @@ async function persistForm() {
       await announcementsStore.updateItem(editingItem.value.id, payload)
       uiStore.push('公告已更新', 'success')
     } else {
-      const createPayload = { ...payload }
-      delete createPayload.status
-      await announcementsStore.saveItem(createPayload)
-      uiStore.push('公告已发布', 'success')
+      await announcementsStore.saveItem(payload)
+      uiStore.push(payload.status === 0 ? '公告已保存为下架状态' : '公告已发布', 'success')
     }
 
     modalOpen.value = false

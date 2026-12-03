@@ -1,10 +1,7 @@
 <template>
   <div class="admin-grid">
-    <section class="section-title">
-      <h1>用户管理</h1>
-      <p>
-        按真实管理员接口维护学生、老师和后台管理员账号，完成用户的查询、创建、修改、删除与密码重置
-      </p>
+    <section class="page-intro">
+      <p>维护学生、教师与管理员账号，支持检索、创建、编辑、认证状态调整和密码重置。</p>
     </section>
 
     <section class="metric-grid">
@@ -44,7 +41,7 @@
           <option value="2">老师</option>
           <option value="3">管理员</option>
         </select>
-        <select v-model="filters.status" class="admin-select">
+        <select v-model="filters.status" class="admin-select" @change="loadList(1)">
           <option value="">全部状态</option>
           <option value="1">正常</option>
           <option value="0">禁用</option>
@@ -182,7 +179,7 @@
     <BaseModal
       v-model="modalOpen"
       :title="editingItem ? '编辑用户' : '创建用户'"
-      subtitle="表单字段已按后端真实接口收敛，老师账号会额外使用职称、授课专业与办公室字段"
+      subtitle="老师账号可补充职称、授课专业与办公室信息"
       width="min(980px, calc(100vw - 32px))"
     >
       <form class="form-grid" @submit.prevent="submitForm">

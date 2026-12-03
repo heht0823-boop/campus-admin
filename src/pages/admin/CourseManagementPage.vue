@@ -1,8 +1,7 @@
 <template>
   <div class="admin-grid">
-    <section class="section-title">
-      <h1>课程管理</h1>
-      <p>管理课程基础资料、授课老师、标签与容量信息，详情页会读取真实课程排课字段并完整展示</p>
+    <section class="page-intro">
+      <p>管理课程资料、授课教师、容量与排课信息，选课数据将实时同步至学生端。</p>
     </section>
 
     <section class="metric-grid">
@@ -554,7 +553,7 @@ onMounted(() => {
   div {
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #346ef3 0%, #082145 100%);
+    background: var(--gradient-brand);
   }
 }
 </style>

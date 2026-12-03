@@ -1,8 +1,15 @@
 <template>
   <div class="admin-grid">
-    <section class="section-title">
-      <h1>运行控制台</h1>
-      <p>按真实管理端统计接口展示用户、班级、课程、成绩与校园卡的核心运行指标。</p>
+    <section class="dashboard-hero">
+      <div>
+        <p class="dashboard-hero__eyebrow">TODAY OVERVIEW</p>
+        <h2>校园运行概览</h2>
+        <p class="dashboard-hero__desc">用户、班级、课程、成绩与校园卡核心指标实时汇总。</p>
+      </div>
+      <div class="dashboard-hero__status">
+        <span><i></i>数据实时同步</span>
+        <span><i></i>服务运行正常</span>
+      </div>
     </section>
 
     <section class="metric-grid">
@@ -226,9 +233,9 @@ const roleSegments = computed(() => {
   const total = Math.max(user.value?.totalUsers ?? 0, 1)
 
   return [
-    { label: '学生', value: user.value?.studentCount ?? 0, color: '#2f67e7' },
-    { label: '老师', value: user.value?.teacherCount ?? 0, color: '#12a26b' },
-    { label: '管理员', value: user.value?.adminCount ?? 0, color: '#ff9f1c' },
+    { label: '学生', value: user.value?.studentCount ?? 0, color: '#2f6bff' },
+    { label: '老师', value: user.value?.teacherCount ?? 0, color: '#16a34a' },
+    { label: '管理员', value: user.value?.adminCount ?? 0, color: '#d97706' },
   ].map((item) => ({
     ...item,
     percent: (item.value / total) * 100,
@@ -276,11 +283,74 @@ onMounted(() => {
 })
 </script>
 <style scoped lang="scss">
+.dashboard-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 28px;
+  border: 1px solid rgba(47, 107, 255, 0.14);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 92% 12%, rgba(124, 108, 245, 0.14), transparent 30%),
+    linear-gradient(135deg, #f2f6ff 0%, #ffffff 58%, #f8f7ff 100%);
+  box-shadow: var(--shadow-soft);
+}
+
+.dashboard-hero__eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.dashboard-hero h2 {
+  margin: 6px 0 0;
+  color: var(--color-on-surface);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.dashboard-hero__desc {
+  margin: 6px 0 0;
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
+}
+
+.dashboard-hero__status {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard-hero__status span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid rgba(216, 224, 236, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--color-on-surface-variant);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.dashboard-hero__status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.13);
+}
+
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: 18px;
+  margin-bottom: 18px;
 }
 
 .dashboard-grid--wide {
@@ -288,17 +358,18 @@ onMounted(() => {
 }
 
 .surface-subcard {
-  border: 1px solid var(--color-surface-container-highest);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(216, 224, 236, 0.86);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
 }
 
 .panel-head {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 
   h2,
   p,
@@ -306,9 +377,22 @@ onMounted(() => {
     margin: 0;
   }
 
+  h2 {
+    color: var(--color-on-surface);
+    font-size: 17px;
+    font-weight: 650;
+  }
+
   p {
     color: var(--color-on-surface-variant);
-    margin-top: 6px;
+    margin-top: 5px;
+    font-size: 12px;
+  }
+
+  strong {
+    color: var(--color-primary);
+    font-size: 13px;
+    font-weight: 600;
   }
 }
 
@@ -378,8 +462,26 @@ onMounted(() => {
 
   li {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f4fa;
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+
+  span {
+    color: var(--color-on-surface-variant);
+    font-size: 13px;
+  }
+
+  strong {
+    color: var(--color-on-surface);
+    font-size: 14px;
+    font-weight: 650;
   }
 }
 
@@ -403,7 +505,7 @@ onMounted(() => {
   div {
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #2f67e7 0%, #082145 100%);
+    background: linear-gradient(90deg, #2f6bff 0%, #7c6cf5 100%);
   }
 }
 
@@ -429,7 +531,7 @@ onMounted(() => {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, #2f67e7 0%, #082145 100%);
+    background: linear-gradient(90deg, #2f6bff 0%, #7c6cf5 100%);
   }
 
   strong {

@@ -385,6 +385,9 @@ export interface ScoreItem {
   finalWeight?: number | null
   classRank?: number | null
   teacherComment?: string
+  publishStatus?: number
+  publishStatusText?: string
+  publishTime?: string | null
   createTime?: string
   updateTime?: string
 }
@@ -650,6 +653,7 @@ export interface OptionItem {
 export interface BusinessItem {
   id: number
   moduleType: 'lost-found' | 'errand' | 'second-hand' | string
+  hasProtectedOrder?: boolean
   title?: string
   content?: string
   userName?: string

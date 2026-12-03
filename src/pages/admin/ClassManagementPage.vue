@@ -1,8 +1,7 @@
 <template>
   <div class="admin-grid">
-    <section class="section-title">
-      <h1>班级管理</h1>
-      <p>维护班级主数据、班主任关联、邀请码与状态流转，所有字段均按真实管理端接口进行渲染和提交</p>
+    <section class="page-intro">
+      <p>维护班级信息、班主任与邀请码，支持班级状态调整和学生归属管理。</p>
     </section>
 
     <section class="metric-grid">

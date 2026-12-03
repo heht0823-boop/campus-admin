@@ -1,4 +1,0 @@
-﻿interface:
-  display_name: "接口管理使用技能包"
-  short_description: "Vue3 管理后台接口开发约束与落地标准"
-  default_prompt: "Use $api-management-usage to implement a Vue3 + TypeScript admin API module with Pinia store and page usage patterns."

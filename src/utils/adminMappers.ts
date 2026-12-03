@@ -281,6 +281,9 @@ export function normalizeScoreItem(item: unknown): ScoreItem {
     finalWeight: toOptionalNumber(pick(item, ['finalWeight', 'final_weight'])),
     classRank: toOptionalNumber(pick(item, ['classRank', 'class_rank'])),
     teacherComment: toOptionalString(pick(item, ['teacherComment', 'teacher_comment'])),
+    publishStatus: toNumber(pick(item, ['publishStatus', 'publish_status'])),
+    publishStatusText: toStringValue(pick(item, ['publishStatusText', 'publish_status_text']), '草稿'),
+    publishTime: toOptionalString(pick(item, ['publishTime', 'publish_time'])),
     createTime: toOptionalString(
       pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
     ),
@@ -519,9 +522,10 @@ export function normalizeBusinessItem(item: unknown): BusinessItem {
     moduleType: toStringValue(
       pick(item, ['moduleType', 'module_type', 'businessType', 'business_type']),
     ),
+    hasProtectedOrder: Boolean(pick(item, ['hasProtectedOrder', 'has_protected_order'])),
     title: toOptionalString(pick(item, ['title', 'name'])),
     content: toOptionalString(pick(item, ['content', 'description'])),
-    userName: toOptionalString(pick(item, ['userName', 'user_name', 'name'])),
+    userName: toOptionalString(pick(item, ['userName', 'user_name', 'publisherName', 'name'])),
     status: toOptionalNumber(pick(item, ['status'])),
     createTime: toOptionalString(
       pick(item, ['createTime', 'create_time', 'createdAt', 'created_at']),
@@ -537,7 +541,7 @@ export function normalizeBusinessOrderItem(item: unknown): BusinessOrderItem {
       pick(item, ['businessType', 'business_type', 'moduleType', 'module_type']),
     ),
     title: toOptionalString(pick(item, ['title', 'name', 'orderNo', 'order_no'])),
-    userName: toOptionalString(pick(item, ['userName', 'user_name', 'name'])),
+    userName: toOptionalString(pick(item, ['userName', 'user_name', 'buyerName', 'name'])),
     status: toOptionalNumber(pick(item, ['status'])),
     payStatus: toOptionalNumber(pick(item, ['payStatus', 'pay_status'])),
     amount: toOptionalNumber(pick(item, ['amount', 'price'])),

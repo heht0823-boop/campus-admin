@@ -24,14 +24,14 @@ const toneClass = computed(() => `metric-card--${props.tone}`)
 
 <template>
   <article class="metric-card surface-card" :class="toneClass">
-    <div class="metric-card__badge admin-icon">
-      <img :src="iconSrc" alt="" />
-    </div>
-    <div class="metric-card__body">
+    <div class="metric-card__top">
       <p>{{ title }}</p>
-      <strong>{{ value }}</strong>
-      <span v-if="subtitle">{{ subtitle }}</span>
+      <div class="metric-card__badge admin-icon">
+        <img :src="iconSrc" alt="" />
+      </div>
     </div>
+    <strong>{{ value }}</strong>
+    <span v-if="subtitle">{{ subtitle }}</span>
     <small v-if="hint">{{ hint }}</small>
   </article>
 </template>
@@ -39,21 +39,46 @@ const toneClass = computed(() => `metric-card--${props.tone}`)
 <style scoped lang="scss">
 .metric-card {
   position: relative;
-  min-height: 136px;
-  padding: 20px;
-  display: grid;
-  gap: 18px;
+  min-height: 142px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-base);
 
-  &__badge {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-lg);
-    background: rgba(0, 32, 69, 0.08);
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba(47, 107, 255, 0.2);
+    box-shadow: var(--shadow-card);
   }
 
-  &__body {
-    display: grid;
-    gap: 4px;
+  &::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    bottom: -60px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(47, 107, 255, 0.06), transparent 68%);
+    pointer-events: none;
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
   }
 
   p,
@@ -63,32 +88,49 @@ const toneClass = computed(() => `metric-card--${props.tone}`)
     color: var(--color-on-surface-variant);
   }
 
+  p {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
   strong {
+    margin-top: 4px;
     font: var(--font-display);
-    letter-spacing: var(--letter-spacing-display);
-    font-size: 18px;
-    line-height: 1.2;
+    letter-spacing: -0.8px;
+    font-size: 30px;
+    line-height: 1.15;
     color: var(--color-on-surface);
+  }
+
+  span {
+    font-size: 12px;
+  }
+
+  small {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 11px;
+    color: #8b9ab0;
   }
 }
 
 .metric-card--blue .metric-card__badge {
-  background: rgba(29, 103, 255, 0.12);
+  background: var(--color-primary-soft);
 }
 
 .metric-card--green .metric-card__badge {
-  background: rgba(18, 158, 108, 0.12);
+  background: var(--color-success-soft);
 }
 
 .metric-card--orange .metric-card__badge {
-  background: rgba(255, 146, 28, 0.14);
+  background: var(--color-warning-soft);
 }
 
 .metric-card--purple .metric-card__badge {
-  background: rgba(118, 72, 221, 0.12);
+  background: #f1edff;
 }
 
 .metric-card--red .metric-card__badge {
-  background: rgba(186, 26, 26, 0.12);
+  background: var(--color-error-container);
 }
 </style>

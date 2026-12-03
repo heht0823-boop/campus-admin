@@ -1,8 +1,7 @@
 <template>
   <div class="admin-grid">
-    <section class="section-title">
-      <h1>教务运营</h1>
-      <p>按管理员权限统一处理课表、选课、考试、成绩、评教、反馈、校园卡与系统消息</p>
+    <section class="page-intro">
+      <p>集中处理课表、选课、考试、成绩、评教、反馈与校园卡业务，关键操作均留有状态记录。</p>
     </section>
 
     <section class="metric-grid">
@@ -525,18 +524,14 @@
           <div class="field">
             <label>订单状态</label>
             <select v-model.number="feedbackForm.status" class="admin-select">
-              <option :value="0">待接单</option>
-              <option :value="1">待支付</option>
-              <option :value="2">进行中</option>
-              <option :value="3">完成</option>
-              <option :value="4">取消</option>
+              <option v-for="option in orderStatusOptions" :key="option.value" :value="option.value">
+                {{ option.label }}
+              </option>
             </select>
           </div>
-          <FieldInput
-            v-model="feedbackForm.handleContent"
-            label="支付状态"
-            placeholder="按后端 payStatus 枚举填写"
-          />
+          <p class="order-status-tip">
+            支付状态由付款方通过校园卡支付自动变更，管理员仅可调整订单流转状态；取消已支付订单会自动退款至付款方校园卡。
+          </p>
         </template>
 
         <template v-else-if="formType === 'card-adjust'">
@@ -827,6 +822,18 @@ const modalOpen = ref(false)
 const detailOpen = ref(false)
 const selectedRow = ref<Row | null>(null)
 const formType = ref<FormType>('timetables')
+const orderStatusOptions = computed(() => {
+  const current = Number(selectedRow.value?.status ?? 0)
+  const map: Record<number, Array<[number, string]>> = {
+    0: [[0, '待接单'], [4, '取消订单']],
+    1: [[1, '待支付'], [4, '取消订单']],
+    2: [[2, '进行中'], [3, '确认完成'], [4, '取消订单']],
+    3: [[3, '已完成']],
+    4: [[4, '已取消']],
+  }
+  return (map[current] ?? []).map(([value, label]) => ({ value, label }))
+})
+
 const evaluationStudentIds = ref<string[]>([])
 const evaluationClassIds = ref<string[]>([])
 const selectionUserIds = ref<string[]>([])
@@ -1655,7 +1662,6 @@ async function submitModal() {
     if (formType.value === 'orders' && selectedRow.value) {
       await store.updateBusinessOrderStatus(selectedRow.value.id, {
         status: feedbackForm.status,
-        payStatus: feedbackForm.handleContent ? Number(feedbackForm.handleContent) : undefined,
       })
     }
     if (formType.value === 'card-adjust' && selectedRow.value) {
@@ -1759,6 +1765,16 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+.order-status-tip {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+  font-size: 12px;
+  line-height: 1.7;
+}
 .operations-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1866,7 +1882,7 @@ onMounted(() => {
 }
 
 .batch-results-successes {
-  color: #2e7d32;
+  color: var(--color-success);
 }
 
 .toolbar-search {
